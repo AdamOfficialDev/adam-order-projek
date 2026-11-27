@@ -1,0 +1,447 @@
+import React, { useState } from 'react';
+import {
+  Activity,
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Monitor,
+  ShieldCheck,
+  Smartphone,
+  Terminal,
+  Zap,
+} from 'lucide-react';
+import {
+  ConsultationPrefill,
+  HERO_SCENARIOS,
+  TECH_STACK_MARQUEE,
+} from '../data/agencyData';
+import { hudAudio } from '../utils/hudAudio';
+
+interface HeroSectionProps {
+  onOpenConsultation: (prefill?: ConsultationPrefill) => void;
+  onNotify: (title: string, description?: string, code?: string) => void;
+}
+
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  onOpenConsultation,
+  onNotify,
+}) => {
+  const [scenarioIdx, setScenarioIdx] = useState(0);
+  const [deviceMode, setDeviceMode] = useState<'desktop' | 'mobile'>('desktop');
+  const [simStep, setSimStep] = useState(0);
+
+  const activeScenario = HERO_SCENARIOS[scenarioIdx] ?? HERO_SCENARIOS[0];
+  const radius = 26;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference - (activeScenario.lighthouse / 100) * circumference;
+
+  const handleRunSimulation = () => {
+    hudAudio.playSuccess();
+    setSimStep((prev) => prev + 1);
+    onNotify(
+      `Simulasi ${activeScenario.label} Berhasil`,
+      `${activeScenario.primaryActionLabel} dieksekusi (${activeScenario.lcp} latency).`,
+      activeScenario.code
+    );
+  };
+
+  return (
+    <section
+      id="hero"
+      className="bg-architect-grid bg-spotlight relative overflow-hidden border-b pt-10 pb-0 sm:pt-14"
+      style={{ borderColor: 'var(--border-primary)' }}
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-10 pb-14 lg:grid-cols-12 lg:gap-12">
+          {/* Left Editorial + Engineering Value Proposition */}
+          <div className="lg:col-span-6">
+            <div
+              className="font-mono-tech inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--accent-border)',
+                color: 'var(--accent)',
+              }}
+            >
+              <span
+                className="pulse-beacon h-2 w-2 rounded-full"
+                style={{ backgroundColor: 'var(--accent)' }}
+              />
+              <span>HIGH-TECH UMKM WEB STUDIO // LIGHTHOUSE 98+ SLA</span>
+            </div>
+
+            <h1
+              className="mt-5 text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.25rem]"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Arsitektur Website UMKM{' '}
+              <span style={{ color: 'var(--accent)' }}>Berkecepatan Tinggi</span>{' '}
+              yang Menghasilkan Transaksi.
+            </h1>
+
+            <p
+              className="mt-4 max-w-xl text-base leading-relaxed sm:text-lg"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              Bukan sekadar landing page statis. Kami membangun mesin konversi digital
+              untuk bisnis Anda—lengkap dengan checkout QRIS, booking real-time, dan
+              integrasi WhatsApp otomatis berarsitektur 60FPS.
+            </p>
+
+            {/* Quick Proof Chips */}
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              {[
+                { icon: <Zap className="h-3.5 w-3.5" />, text: 'Loading < 0.8 Detik' },
+                { icon: <ShieldCheck className="h-3.5 w-3.5" />, text: '100% Hak Milik Source Code' },
+                { icon: <Activity className="h-3.5 w-3.5" />, text: 'SEO & Pixel Ready' },
+              ].map((badge) => (
+                <span
+                  key={badge.text}
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-primary)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <span style={{ color: 'var(--accent)' }}>{badge.icon}</span>
+                  <span>{badge.text}</span>
+                </span>
+              ))}
+            </div>
+
+            {/* CTAs */}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => {
+                  hudAudio.playClick();
+                  onOpenConsultation({
+                    source: `Hero (${activeScenario.label})`,
+                    packageName: 'Business Growth Pro (Rp 6,8 jt)',
+                  });
+                }}
+                className="btn-tech-primary rounded-xl px-6 py-3.5 text-sm"
+              >
+                <span>Bangun Website Sekarang</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+
+              <a
+                href="#estimator"
+                onClick={() => hudAudio.playClick()}
+                className="btn-tech-outline rounded-xl px-6 py-3.5 text-sm"
+              >
+                <span>Hitung Estimasi Biaya</span>
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </div>
+
+            {/* Key Telemetry Strip */}
+            <div
+              className="mt-8 grid grid-cols-3 gap-4 border-t pt-6"
+              style={{ borderColor: 'var(--border-primary)' }}
+            >
+              <div>
+                <div
+                  className="font-mono-tech tabular-nums text-2xl font-extrabold sm:text-3xl"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  7–14<span className="text-sm font-semibold" style={{ color: 'var(--accent)' }}> hr</span>
+                </div>
+                <div className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Waktu Rilis Produksi
+                </div>
+              </div>
+              <div>
+                <div
+                  className="font-mono-tech tabular-nums text-2xl font-extrabold sm:text-3xl"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  99<span className="text-sm font-semibold" style={{ color: 'var(--accent)' }}>/100</span>
+                </div>
+                <div className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Skor Core Web Vitals
+                </div>
+              </div>
+              <div>
+                <div
+                  className="font-mono-tech tabular-nums text-2xl font-extrabold sm:text-3xl"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  +180<span className="text-sm font-semibold" style={{ color: 'var(--accent)' }}>%</span>
+                </div>
+                <div className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Rata-rata Kenaikan Leads
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right High-Tech Interactive Telemetry & Device Simulator */}
+          <div className="lg:col-span-6">
+            <div className="hud-panel hud-reticle overflow-hidden rounded-2xl">
+              {/* Top Simulator Control Bar */}
+              <div
+                className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"
+                style={{
+                  borderColor: 'var(--border-primary)',
+                  backgroundColor: 'var(--bg-elevated)',
+                }}
+              >
+                <div className="flex items-center gap-1.5">
+                  {HERO_SCENARIOS.map((sc, idx) => {
+                    const isActive = idx === scenarioIdx;
+                    return (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        onClick={() => {
+                          hudAudio.playToggle(true);
+                          setScenarioIdx(idx);
+                        }}
+                        className="rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors"
+                        style={{
+                          backgroundColor: isActive ? 'var(--accent)' : 'transparent',
+                          color: isActive ? 'var(--accent-contrast)' : 'var(--text-secondary)',
+                        }}
+                      >
+                        {sc.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop / Mobile Switcher */}
+                <div
+                  className="flex items-center rounded-lg border p-0.5"
+                  style={{
+                    borderColor: 'var(--border-primary)',
+                    backgroundColor: 'var(--bg-surface)',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      hudAudio.playClick();
+                      setDeviceMode('desktop');
+                    }}
+                    className="rounded-md p-1.5 transition-colors"
+                    style={{
+                      backgroundColor: deviceMode === 'desktop' ? 'var(--accent-soft)' : 'transparent',
+                      color: deviceMode === 'desktop' ? 'var(--accent)' : 'var(--text-muted)',
+                    }}
+                    aria-label="Preview Desktop"
+                  >
+                    <Monitor className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      hudAudio.playClick();
+                      setDeviceMode('mobile');
+                    }}
+                    className="rounded-md p-1.5 transition-colors"
+                    style={{
+                      backgroundColor: deviceMode === 'mobile' ? 'var(--accent-soft)' : 'transparent',
+                      color: deviceMode === 'mobile' ? 'var(--accent)' : 'var(--text-muted)',
+                    }}
+                    aria-label="Preview Mobile"
+                  >
+                    <Smartphone className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Simulated Browser / Device Frame */}
+              <div className="relative p-4 sm:p-5">
+                <div
+                  className={`relative mx-auto overflow-hidden rounded-xl border transition-all duration-300 ${
+                    deviceMode === 'mobile' ? 'max-w-[300px]' : 'w-full'
+                  }`}
+                  style={{
+                    borderColor: 'var(--border-primary)',
+                    backgroundColor: 'var(--bg-page)',
+                  }}
+                >
+                  <div className="scanline-overlay absolute inset-0 z-10" />
+
+                  {/* Browser URL Bar */}
+                  <div
+                    className="flex items-center justify-between border-b px-3.5 py-2"
+                    style={{
+                      borderColor: 'var(--border-primary)',
+                      backgroundColor: 'var(--bg-elevated)',
+                    }}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full opacity-40" style={{ backgroundColor: 'var(--text-muted)' }} />
+                      <span className="h-2 w-2 rounded-full opacity-40" style={{ backgroundColor: 'var(--text-muted)' }} />
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
+                    </div>
+                    <span
+                      className="font-mono-tech truncate rounded border px-2 py-0.5 text-[10px]"
+                      style={{
+                        borderColor: 'var(--border-primary)',
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      https://{activeScenario.domain}
+                    </span>
+                    <span
+                      className="font-mono-tech text-[10px] font-semibold"
+                      style={{ color: 'var(--accent)' }}
+                    >
+                      TLS 1.3
+                    </span>
+                  </div>
+
+                  {/* Inside Simulated UI */}
+                  <div className="relative z-20 p-4 sm:p-5">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <span
+                          className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider"
+                          style={{ color: 'var(--accent)' }}
+                        >
+                          {activeScenario.code}
+                        </span>
+                        <h3
+                          className="mt-1 text-base font-bold leading-snug sm:text-lg"
+                          style={{ color: 'var(--text-primary)' }}
+                        >
+                          {activeScenario.headline}
+                        </h3>
+                        <p
+                          className="mt-1.5 text-xs leading-relaxed"
+                          style={{ color: 'var(--text-secondary)' }}
+                        >
+                          {activeScenario.subtext}
+                        </p>
+                      </div>
+
+                      {/* Animated SVG Circular Lighthouse Score */}
+                      <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+                        <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64">
+                          <circle
+                            cx="32"
+                            cy="32"
+                            r={radius}
+                            fill="none"
+                            stroke="var(--border-primary)"
+                            strokeWidth="4.5"
+                          />
+                          <circle
+                            cx="32"
+                            cy="32"
+                            r={radius}
+                            fill="none"
+                            stroke="var(--accent)"
+                            strokeWidth="4.5"
+                            strokeLinecap="round"
+                            strokeDasharray={circumference}
+                            strokeDashoffset={dashOffset}
+                            style={{ transition: 'stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1)' }}
+                          />
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center">
+                          <span
+                            className="font-mono-tech tabular-nums text-sm font-extrabold"
+                            style={{ color: 'var(--text-primary)' }}
+                          >
+                            {activeScenario.lighthouse}
+                          </span>
+                          <span
+                            className="font-mono-tech text-[8px] uppercase"
+                            style={{ color: 'var(--text-muted)' }}
+                          >
+                            PERF
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Telemetry Metrics Grid */}
+                    <div className="mt-4 grid grid-cols-3 gap-2">
+                      {activeScenario.telemetryFeed.map((item) => (
+                        <div
+                          key={item.label}
+                          className="rounded-lg border p-2.5"
+                          style={{
+                            backgroundColor: 'var(--bg-surface)',
+                            borderColor: 'var(--border-primary)',
+                          }}
+                        >
+                          <div
+                            className="font-mono-tech text-[9px] uppercase tracking-wider"
+                            style={{ color: 'var(--text-muted)' }}
+                          >
+                            {item.label}
+                          </div>
+                          <div
+                            className="font-mono-tech tabular-nums mt-1 text-xs font-bold sm:text-sm"
+                            style={{ color: 'var(--text-primary)' }}
+                          >
+                            {item.value}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Interactive Terminal Action */}
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t pt-3.5" style={{ borderColor: 'var(--border-primary)' }}>
+                      <button
+                        type="button"
+                        onClick={handleRunSimulation}
+                        className="btn-tech-primary rounded-lg px-3.5 py-2 text-xs"
+                      >
+                        <Terminal className="h-3.5 w-3.5" />
+                        <span>{activeScenario.primaryActionLabel}</span>
+                      </button>
+
+                      <div className="font-mono-tech flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                        <CheckCircle2 className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                        <span>
+                          {simStep > 0
+                            ? `EXEC #${simStep} // LCP ${activeScenario.lcp}`
+                            : `KONVERSI ${activeScenario.conversionDelta}`}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Tech Stack Marquee */}
+      <div
+        className="overflow-hidden border-t py-3"
+        style={{
+          borderColor: 'var(--border-primary)',
+          backgroundColor: 'var(--bg-surface)',
+        }}
+      >
+        <div className="animate-tech-marquee">
+          {[...TECH_STACK_MARQUEE, ...TECH_STACK_MARQUEE].map((tech, idx) => (
+            <div key={`${tech}-${idx}`} className="flex items-center">
+              <span
+                className="font-mono-tech px-5 text-[11px] font-semibold tracking-widest"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                {tech}
+              </span>
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: 'var(--accent)' }}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
