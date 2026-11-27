@@ -28,19 +28,16 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
   const [inspectedMonth, setInspectedMonth] = useState<number>(5);
 
   const metrics = useMemo(() => {
-    // Baseline manual chat conversion (~1.2%) vs Structured High-Tech Website
     const manualRate = Math.max(0.8, conversionRate * 0.42);
-    const manualMonthlyRevenue = Math.round((monthlyVisitors * (manualRate / 100)) * aov);
-    const websiteMonthlyRevenue = Math.round((monthlyVisitors * (conversionRate / 100)) * aov);
+    const manualMonthlyRevenue = Math.round(monthlyVisitors * (manualRate / 100) * aov);
+    const websiteMonthlyRevenue = Math.round(monthlyVisitors * (conversionRate / 100) * aov);
     const monthlyDelta = Math.max(0, websiteMonthlyRevenue - manualMonthlyRevenue);
 
-    // Assume 35% net margin contribution to calculate realistic break-even days
     const monthlyProfitDelta = Math.max(250000, monthlyDelta * 0.35);
     const breakEvenDays = Math.max(7, Math.round((investment / monthlyProfitDelta) * 30));
 
     const projection = Array.from({ length: 6 }, (_, idx) => {
       const monthNum = idx + 1;
-      // Compounding organic SEO + pixel retargeting growth on website (+7% MoM)
       const growthFactor = Math.pow(1.07, idx);
       const webCumulative = Math.round(
         Array.from({ length: monthNum }, (_, m) => websiteMonthlyRevenue * Math.pow(1.07, m)).reduce(
@@ -81,7 +78,7 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
   return (
     <section
       id="roi"
-      className="border-b py-16 sm:py-24"
+      className="w-full border-b py-12 sm:py-20 lg:py-24"
       style={{
         borderColor: 'var(--border-primary)',
         backgroundColor: 'var(--bg-surface)',
@@ -91,14 +88,14 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
         {/* Header */}
         <div className="max-w-3xl">
           <span
-            className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider"
+            className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider sm:text-[11px]"
             style={{
               backgroundColor: 'var(--accent-soft)',
               color: 'var(--accent)',
               border: '1px solid var(--accent-border)',
             }}
           >
-            <TrendingUp className="h-3.5 w-3.5" />
+            <TrendingUp className="h-3.5 w-3.5 shrink-0" />
             02 // TELEMETRI ROI & PROYEKSI BREAK-EVEN
           </span>
           <h2
@@ -114,19 +111,19 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
         </div>
 
         {/* Main Simulator Grid */}
-        <div className="mt-10 grid gap-8 lg:grid-cols-12">
+        <div className="mt-8 grid gap-6 sm:mt-10 sm:gap-8 lg:grid-cols-12">
           {/* Left Controls */}
-          <div className="hud-panel hud-reticle rounded-2xl p-5 sm:p-6 lg:col-span-5">
+          <div className="hud-panel hud-reticle min-w-0 rounded-2xl p-4 sm:p-6 lg:col-span-5">
             <div className="space-y-6">
               {/* Slider 1: AOV */}
               <div>
-                <div className="mb-2 flex items-center justify-between">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <label
                     htmlFor="roi-aov"
-                    className="font-mono-tech text-xs font-semibold uppercase tracking-wider"
+                    className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider sm:text-xs"
                     style={{ color: 'var(--text-secondary)' }}
                   >
-                    Rata-rata Nilai Transaksi (AOV)
+                    Nilai Transaksi (AOV)
                   </label>
                   <span
                     className="font-mono-tech tabular-nums text-sm font-bold"
@@ -146,7 +143,7 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                   className="studio-slider"
                   style={{ background: sliderBackground(aov, 50000, 1000000) }}
                 />
-                <div className="font-mono-tech mt-1 flex justify-between text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                <div className="font-mono-tech mt-1.5 flex justify-between text-[10px]" style={{ color: 'var(--text-muted)' }}>
                   <span>Rp 50rb</span>
                   <span>Rp 1 jt</span>
                 </div>
@@ -154,13 +151,13 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
 
               {/* Slider 2: Monthly Visitors */}
               <div>
-                <div className="mb-2 flex items-center justify-between">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <label
                     htmlFor="roi-visitors"
-                    className="font-mono-tech text-xs font-semibold uppercase tracking-wider"
+                    className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider sm:text-xs"
                     style={{ color: 'var(--text-secondary)' }}
                   >
-                    Pengunjung Website / Bulan
+                    Pengunjung / Bulan
                   </label>
                   <span
                     className="font-mono-tech tabular-nums text-sm font-bold"
@@ -180,7 +177,7 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                   className="studio-slider"
                   style={{ background: sliderBackground(monthlyVisitors, 300, 10000) }}
                 />
-                <div className="font-mono-tech mt-1 flex justify-between text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                <div className="font-mono-tech mt-1.5 flex justify-between text-[10px]" style={{ color: 'var(--text-muted)' }}>
                   <span>300/bln</span>
                   <span>10.000/bln</span>
                 </div>
@@ -188,10 +185,10 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
 
               {/* Slider 3: Conversion Rate */}
               <div>
-                <div className="mb-2 flex items-center justify-between">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <label
                     htmlFor="roi-cvr"
-                    className="font-mono-tech text-xs font-semibold uppercase tracking-wider"
+                    className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider sm:text-xs"
                     style={{ color: 'var(--text-secondary)' }}
                   >
                     Target Conversion Rate
@@ -214,7 +211,7 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                   className="studio-slider"
                   style={{ background: sliderBackground(conversionRate, 1.5, 8.0) }}
                 />
-                <div className="font-mono-tech mt-1 flex justify-between text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                <div className="font-mono-tech mt-1.5 flex justify-between text-[10px]" style={{ color: 'var(--text-muted)' }}>
                   <span>1.5% (Konservatif)</span>
                   <span>8.0% (Optimal)</span>
                 </div>
@@ -223,7 +220,7 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
               {/* Investment Reference Selector */}
               <div className="border-t pt-5" style={{ borderColor: 'var(--border-primary)' }}>
                 <div
-                  className="font-mono-tech mb-2.5 text-xs font-semibold uppercase tracking-wider"
+                  className="font-mono-tech mb-2.5 text-[11px] font-semibold uppercase tracking-wider sm:text-xs"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   Acuan Investasi Paket
@@ -239,15 +236,15 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                           hudAudio.playToggle(true);
                           setInvestment(preset.value);
                         }}
-                        className="flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors"
+                        className="flex min-h-[42px] items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors"
                         style={{
                           backgroundColor: isSelected ? 'var(--accent-soft)' : 'var(--bg-elevated)',
                           borderColor: isSelected ? 'var(--accent)' : 'var(--border-primary)',
                           color: isSelected ? 'var(--accent)' : 'var(--text-primary)',
                         }}
                       >
-                        <span>{preset.label}</span>
-                        <span className="font-mono-tech text-[10px]">
+                        <span className="truncate">{preset.label}</span>
+                        <span className="font-mono-tech shrink-0 text-[10px]">
                           {isSelected ? 'AKTIF' : 'PILIH'}
                         </span>
                       </button>
@@ -259,16 +256,16 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
           </div>
 
           {/* Right Telemetry Output & 6-Month Projection Chart */}
-          <div className="flex flex-col gap-5 lg:col-span-7">
+          <div className="flex min-w-0 flex-col gap-5 lg:col-span-7">
             {/* Top 3 KPI Readouts */}
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="hud-accent-panel rounded-2xl p-4">
+            <div className="grid gap-3.5 sm:grid-cols-3 sm:gap-4">
+              <div className="hud-accent-panel min-w-0 rounded-2xl p-4">
                 <div className="font-mono-tech flex items-center gap-1.5 text-[10px] font-semibold uppercase" style={{ color: 'var(--accent)' }}>
-                  <Activity className="h-3.5 w-3.5" />
-                  TAMBAHAN OMZET / BLN
+                  <Activity className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">TAMBAHAN OMZET / BLN</span>
                 </div>
                 <div
-                  className="font-mono-tech tabular-nums mt-2 text-xl font-extrabold sm:text-2xl"
+                  className="font-mono-tech tabular-nums mt-2 text-lg font-extrabold sm:text-2xl"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   +{formatRupiah(metrics.monthlyDelta)}
@@ -278,13 +275,13 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                 </div>
               </div>
 
-              <div className="hud-panel rounded-2xl p-4">
+              <div className="hud-panel min-w-0 rounded-2xl p-4">
                 <div className="font-mono-tech flex items-center gap-1.5 text-[10px] font-semibold uppercase" style={{ color: 'var(--text-muted)' }}>
-                  <Clock className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                  ESTIMASI BREAK-EVEN
+                  <Clock className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                  <span className="truncate">ESTIMASI BREAK-EVEN</span>
                 </div>
                 <div
-                  className="font-mono-tech tabular-nums mt-2 text-xl font-extrabold sm:text-2xl"
+                  className="font-mono-tech tabular-nums mt-2 text-lg font-extrabold sm:text-2xl"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   ~{metrics.breakEvenDays} Hari
@@ -294,13 +291,13 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                 </div>
               </div>
 
-              <div className="hud-panel rounded-2xl p-4">
+              <div className="hud-panel min-w-0 rounded-2xl p-4">
                 <div className="font-mono-tech flex items-center gap-1.5 text-[10px] font-semibold uppercase" style={{ color: 'var(--text-muted)' }}>
-                  <TrendingUp className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                  SELISIH 6 BULAN
+                  <TrendingUp className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                  <span className="truncate">SELISIH 6 BULAN</span>
                 </div>
                 <div
-                  className="font-mono-tech tabular-nums mt-2 text-xl font-extrabold sm:text-2xl"
+                  className="font-mono-tech tabular-nums mt-2 text-lg font-extrabold sm:text-2xl"
                   style={{ color: 'var(--accent)' }}
                 >
                   +{formatRupiah(metrics.sixMonthLift)}
@@ -312,14 +309,14 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
             </div>
 
             {/* Interactive 6-Month Chart Panel */}
-            <div className="hud-panel hud-reticle flex-1 rounded-2xl p-5 sm:p-6">
+            <div className="hud-panel hud-reticle flex-1 rounded-2xl p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-bold sm:text-base" style={{ color: 'var(--text-primary)' }}>
                     Proyeksi Akumulasi Omzet 6 Bulan
                   </h3>
                   <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                    Arahkan kursor atau klik batang bulan untuk inspeksi detail metrik.
+                    Ketuk atau arahkan kursor ke batang bulan untuk inspeksi detail.
                   </p>
                 </div>
                 <div className="flex items-center gap-4 text-[11px]">
@@ -334,8 +331,8 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                 </div>
               </div>
 
-              {/* Dual Bar Chart */}
-              <div className="mt-6 grid h-48 grid-cols-6 items-end gap-2 sm:gap-4">
+              {/* Dual Bar Chart — Safe for 360px */}
+              <div className="mt-5 grid h-44 grid-cols-6 items-end gap-1 sm:mt-6 sm:h-48 sm:gap-3">
                 {metrics.projection.map((point, idx) => {
                   const webPct = Math.max(8, (point.webCumulative / metrics.maxChartVal) * 100);
                   const manualPct = Math.max(5, (point.manualCumulative / metrics.maxChartVal) * 100);
@@ -349,22 +346,22 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                         hudAudio.playClick();
                         setInspectedMonth(idx);
                       }}
-                      className="group flex h-full flex-col items-center justify-end rounded-xl p-1.5 transition-colors"
+                      className="group flex h-full min-w-0 flex-col items-center justify-end rounded-xl p-1 transition-colors sm:p-1.5"
                       style={{
                         backgroundColor: isFocused ? 'var(--accent-soft)' : 'transparent',
                         border: isFocused ? '1px solid var(--accent-border)' : '1px solid transparent',
                       }}
                     >
-                      <div className="flex h-36 w-full items-end justify-center gap-1">
+                      <div className="flex h-32 w-full items-end justify-center gap-0.5 sm:h-36 sm:gap-1">
                         <div
-                          className="w-2.5 rounded-t transition-all duration-300 sm:w-3.5"
+                          className="w-2 rounded-t transition-all duration-300 sm:w-3.5"
                           style={{
                             height: `${manualPct}%`,
                             backgroundColor: 'var(--border-strong)',
                           }}
                         />
                         <div
-                          className="w-2.5 rounded-t transition-all duration-300 sm:w-3.5"
+                          className="w-2 rounded-t transition-all duration-300 sm:w-3.5"
                           style={{
                             height: `${webPct}%`,
                             backgroundColor: 'var(--accent)',
@@ -372,7 +369,7 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                         />
                       </div>
                       <span
-                        className="font-mono-tech mt-2 text-[10px] font-semibold"
+                        className="font-mono-tech mt-2 truncate text-[9px] font-semibold sm:text-[10px]"
                         style={{ color: isFocused ? 'var(--accent)' : 'var(--text-muted)' }}
                       >
                         {point.monthLabel}
@@ -384,13 +381,13 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
 
               {/* Active Month Inspector Bar */}
               <div
-                className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border px-4 py-3"
+                className="mt-5 flex flex-col items-stretch justify-between gap-4 rounded-xl border px-4 py-3.5 sm:flex-row sm:items-center"
                 style={{
                   backgroundColor: 'var(--bg-elevated)',
                   borderColor: 'var(--border-primary)',
                 }}
               >
-                <div className="flex flex-wrap items-center gap-4 text-xs">
+                <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3 sm:flex sm:flex-wrap sm:items-center sm:gap-5 text-xs">
                   <div>
                     <span className="font-mono-tech block text-[10px]" style={{ color: 'var(--text-muted)' }}>
                       {activeBar.monthLabel.toUpperCase()} // WEB SYSTEM
@@ -427,7 +424,7 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                       notes: `Target AOV: ${formatRupiah(aov)}, Trafik: ${monthlyVisitors}/bln, Estimasi Break-Even: ~${metrics.breakEvenDays} hari.`,
                     });
                   }}
-                  className="btn-tech-primary rounded-lg px-4 py-2 text-xs"
+                  className="btn-tech-primary min-h-[42px] w-full shrink-0 rounded-lg px-4 py-2.5 text-xs sm:w-auto"
                 >
                   <span>Eksekusi Target Ini</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />

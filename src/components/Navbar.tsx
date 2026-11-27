@@ -48,7 +48,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       const doc = document.documentElement;
       const scrollTop = window.scrollY || doc.scrollTop;
       const scrollHeight = doc.scrollHeight - window.innerHeight;
-      const progress = scrollHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100)) : 0;
+      const progress =
+        scrollHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100)) : 0;
       setScrollProgress(progress);
 
       const sectionIds = ['hero', ...NAV_LINKS.map((l) => l.id)];
@@ -81,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header
-      className="sticky top-0 z-50 border-b backdrop-blur-xl transition-colors"
+      className="sticky top-0 z-50 w-full border-b backdrop-blur-xl transition-colors"
       style={{
         backgroundColor: 'var(--bg-glass)',
         borderColor: 'var(--border-primary)',
@@ -101,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         />
       </div>
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3 lg:px-8">
         {/* Brand Identity */}
         <a
           href="#top"
@@ -110,28 +111,28 @@ export const Navbar: React.FC<NavbarProps> = ({
             hudAudio.playClick();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="group flex items-center gap-3"
+          className="group flex min-w-0 shrink items-center gap-2.5 sm:gap-3"
         >
           <div
-            className="flex h-9 w-9 items-center justify-center rounded-lg border transition-transform group-hover:scale-105"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-transform group-hover:scale-105"
             style={{
               backgroundColor: 'var(--accent-soft)',
               borderColor: 'var(--accent-border)',
               color: 'var(--accent)',
             }}
           >
-            <Cpu className="h-4.5 w-4.5" />
+            <Cpu className="h-4 w-4" />
           </div>
-          <div className="flex flex-col">
+          <div className="min-w-0 flex flex-col">
             <div className="flex items-center gap-2">
               <span
-                className="text-sm font-extrabold tracking-tight sm:text-base"
+                className="whitespace-nowrap text-sm font-extrabold tracking-tight sm:text-base"
                 style={{ color: 'var(--text-primary)' }}
               >
                 ADAM DEV
               </span>
               <span
-                className="font-mono-tech hidden rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider sm:inline-block"
+                className="font-mono-tech hidden rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider xl:inline-block"
                 style={{
                   backgroundColor: 'var(--accent-soft)',
                   color: 'var(--accent)',
@@ -142,20 +143,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               </span>
             </div>
             <span
-              className="font-mono-tech flex items-center gap-1.5 text-[10px] tracking-wider"
+              className="font-mono-tech flex items-center gap-1.5 truncate text-[10px] tracking-wider"
               style={{ color: 'var(--text-muted)' }}
             >
               <span
-                className="pulse-beacon inline-block h-1.5 w-1.5 rounded-full"
+                className="pulse-beacon inline-block h-1.5 w-1.5 shrink-0 rounded-full"
                 style={{ backgroundColor: 'var(--accent)' }}
               />
-              UMKM WEB ENGINEERING
+              <span className="truncate">WEB ENGINEERING</span>
             </span>
           </div>
         </a>
 
         {/* Desktop Nav Links */}
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
+        <nav className="hidden items-center gap-0.5 lg:flex xl:gap-1" aria-label="Navigasi utama">
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
             return (
@@ -163,30 +164,32 @@ export const Navbar: React.FC<NavbarProps> = ({
                 key={link.id}
                 type="button"
                 onClick={() => handleNavClick(link.id)}
-                className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+                className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors xl:px-3"
                 style={{
                   backgroundColor: isActive ? 'var(--accent-soft)' : 'transparent',
                   color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
                   border: isActive ? '1px solid var(--accent-border)' : '1px solid transparent',
                 }}
               >
-                <span className="font-mono-tech text-[10px] opacity-70">{link.code}</span>
+                <span className="font-mono-tech hidden text-[10px] opacity-70 xl:inline">
+                  {link.code}
+                </span>
                 <span>{link.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Right Controls */}
-        <div className="flex items-center gap-2">
-          {/* Command Palette Trigger */}
+        {/* Right Controls — Clean & Spacious on Mobile 360px */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Command Palette Trigger (Tablet/Desktop) */}
           <button
             type="button"
             onClick={() => {
               hudAudio.playClick();
               onOpenCommandPalette();
             }}
-            className="btn-tech-outline hidden h-9 items-center gap-2 rounded-lg px-2.5 text-xs sm:inline-flex"
+            className="btn-tech-outline hidden h-9 items-center gap-2 rounded-lg px-2.5 text-xs md:inline-flex"
             title="Buka Command Palette (Ctrl+K / Cmd+K)"
           >
             <Command className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
@@ -195,11 +198,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </button>
 
-          {/* HUD Sound Toggle */}
+          {/* HUD Sound Toggle (Visible from sm up, inside drawer on 360px mobile) */}
           <button
             type="button"
             onClick={onToggleSound}
-            className="btn-tech-outline flex h-9 w-9 items-center justify-center rounded-lg"
+            className="btn-tech-outline hidden h-9 w-9 items-center justify-center rounded-lg sm:flex"
             title={soundEnabled ? 'Matikan Efek Suara HUD' : 'Aktifkan Efek Suara HUD'}
             aria-label={soundEnabled ? 'Matikan Efek Suara HUD' : 'Aktifkan Efek Suara HUD'}
           >
@@ -210,35 +213,39 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </button>
 
-          {/* Theme Toggle */}
+          {/* Theme Toggle (Always accessible) */}
           <button
             type="button"
             onClick={onToggleTheme}
-            className="btn-tech-outline flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs"
+            className="btn-tech-outline flex h-9 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs"
             title={theme === 'dark' ? 'Switch ke Light Mode' : 'Switch ke Dark Mode'}
             aria-label={theme === 'dark' ? 'Switch ke Light Mode' : 'Switch ke Dark Mode'}
           >
             {theme === 'dark' ? (
               <>
                 <Sun className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-                <span className="font-mono-tech hidden text-[11px] sm:inline">LIGHT</span>
+                <span className="font-mono-tech hidden text-[11px] sm:inline lg:hidden xl:inline">
+                  LIGHT
+                </span>
               </>
             ) : (
               <>
                 <Moon className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-                <span className="font-mono-tech hidden text-[11px] sm:inline">DARK</span>
+                <span className="font-mono-tech hidden text-[11px] sm:inline lg:hidden xl:inline">
+                  DARK
+                </span>
               </>
             )}
           </button>
 
-          {/* Primary CTA */}
+          {/* Primary CTA (Tablet/Desktop) */}
           <button
             type="button"
             onClick={() => {
               hudAudio.playClick();
               onOpenConsultation({ source: 'Navbar CTA' });
             }}
-            className="btn-tech-primary hidden h-9 rounded-lg px-3.5 text-xs sm:inline-flex"
+            className="btn-tech-primary hidden h-9 whitespace-nowrap rounded-lg px-3.5 text-xs md:inline-flex"
           >
             <span>Konsultasi</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -253,22 +260,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             className="btn-tech-outline flex h-9 w-9 items-center justify-center rounded-lg lg:hidden"
             aria-label="Buka menu navigasi"
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile & Tablet Drawer */}
       {mobileOpen && (
         <div
-          className="border-t px-4 py-4 lg:hidden"
+          className="border-t px-3.5 py-4 sm:px-6 lg:hidden"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-primary)',
           }}
         >
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
             {NAV_LINKS.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -276,7 +284,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={link.id}
                   type="button"
                   onClick={() => handleNavClick(link.id)}
-                  className="flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs font-semibold"
+                  className="flex min-h-[42px] items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold"
                   style={{
                     backgroundColor: isActive ? 'var(--accent-soft)' : 'var(--bg-elevated)',
                     borderColor: isActive ? 'var(--accent-border)' : 'var(--border-primary)',
@@ -284,13 +292,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                 >
                   <span className="font-mono-tech text-[10px] opacity-70">{link.code}</span>
-                  <span>{link.label}</span>
+                  <span className="truncate">{link.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onToggleSound}
+              className="btn-tech-outline min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs sm:hidden"
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+              ) : (
+                <VolumeX className="h-4 w-4" style={{ color: 'var(--text-muted)' }} />
+              )}
+              <span>{soundEnabled ? 'Audio: ON' : 'Audio: MUTE'}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -298,11 +319,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setMobileOpen(false);
                 onOpenCommandPalette();
               }}
-              className="btn-tech-outline flex-1 rounded-lg py-2.5 text-xs"
+              className="btn-tech-outline min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs"
             >
               <Command className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-              <span>Command (⌘K)</span>
+              <span>Command</span>
             </button>
+
             <button
               type="button"
               onClick={() => {
@@ -310,9 +332,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setMobileOpen(false);
                 onOpenConsultation({ source: 'Mobile Drawer CTA' });
               }}
-              className="btn-tech-primary flex-1 rounded-lg py-2.5 text-xs"
+              className="btn-tech-primary min-h-[42px] w-full rounded-lg px-4 py-2.5 text-xs min-[460px]:w-auto min-[460px]:flex-[1.3]"
             >
-              <span>Mulai Proyek</span>
+              <span>Mulai Konsultasi Proyek</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>

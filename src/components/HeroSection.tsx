@@ -31,7 +31,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [simStep, setSimStep] = useState(0);
 
   const activeScenario = HERO_SCENARIOS[scenarioIdx] ?? HERO_SCENARIOS[0];
-  const radius = 26;
+  const radius = 24;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (activeScenario.lighthouse / 100) * circumference;
 
@@ -48,15 +48,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   return (
     <section
       id="hero"
-      className="bg-architect-grid bg-spotlight relative overflow-hidden border-b pt-10 pb-0 sm:pt-14"
+      className="bg-architect-grid bg-spotlight relative w-full overflow-x-clip border-b pt-7 pb-0 sm:pt-12 lg:pt-14"
       style={{ borderColor: 'var(--border-primary)' }}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 pb-14 lg:grid-cols-12 lg:gap-12">
+        <div className="grid items-center gap-8 pb-10 sm:gap-10 sm:pb-14 lg:grid-cols-12 lg:gap-12">
           {/* Left Editorial + Engineering Value Proposition */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div
-              className="font-mono-tech inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider"
+              className="font-mono-tech inline-flex max-w-full items-center gap-2 rounded-xl border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider sm:rounded-full sm:text-[11px]"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--accent-border)',
@@ -64,14 +64,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               }}
             >
               <span
-                className="pulse-beacon h-2 w-2 rounded-full"
+                className="pulse-beacon h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: 'var(--accent)' }}
               />
-              <span>HIGH-TECH UMKM WEB STUDIO // LIGHTHOUSE 98+ SLA</span>
+              <span className="leading-snug">UMKM WEB STUDIO // LIGHTHOUSE 98+ SLA</span>
             </div>
 
             <h1
-              className="mt-5 text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.25rem]"
+              className="mt-4 text-[1.75rem] font-extrabold leading-[1.15] tracking-tight sm:mt-5 sm:text-5xl lg:text-[3.25rem]"
               style={{ color: 'var(--text-primary)' }}
             >
               Arsitektur Website UMKM{' '}
@@ -80,7 +80,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </h1>
 
             <p
-              className="mt-4 max-w-xl text-base leading-relaxed sm:text-lg"
+              className="mt-3.5 max-w-xl text-sm leading-relaxed sm:mt-4 sm:text-lg"
               style={{ color: 'var(--text-secondary)' }}
             >
               Bukan sekadar landing page statis. Kami membangun mesin konversi digital
@@ -89,7 +89,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </p>
 
             {/* Quick Proof Chips */}
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="mt-5 flex flex-wrap gap-2 sm:mt-6 sm:gap-2.5">
               {[
                 { icon: <Zap className="h-3.5 w-3.5" />, text: 'Loading < 0.8 Detik' },
                 { icon: <ShieldCheck className="h-3.5 w-3.5" />, text: '100% Hak Milik Source Code' },
@@ -97,7 +97,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               ].map((badge) => (
                 <span
                   key={badge.text}
-                  className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold sm:px-3 sm:text-xs"
                   style={{
                     backgroundColor: 'var(--bg-surface)',
                     borderColor: 'var(--border-primary)',
@@ -111,7 +111,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             {/* CTAs */}
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row">
               <button
                 type="button"
                 onClick={() => {
@@ -121,7 +121,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     packageName: 'Business Growth Pro (Rp 6,8 jt)',
                   });
                 }}
-                className="btn-tech-primary rounded-xl px-6 py-3.5 text-sm"
+                className="btn-tech-primary min-h-[46px] w-full rounded-xl px-5 py-3 text-sm sm:w-auto sm:px-6"
               >
                 <span>Bangun Website Sekarang</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -130,66 +130,66 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <a
                 href="#estimator"
                 onClick={() => hudAudio.playClick()}
-                className="btn-tech-outline rounded-xl px-6 py-3.5 text-sm"
+                className="btn-tech-outline min-h-[46px] w-full rounded-xl px-5 py-3 text-sm sm:w-auto sm:px-6"
               >
                 <span>Hitung Estimasi Biaya</span>
                 <ArrowRight className="h-4 w-4" />
               </a>
             </div>
 
-            {/* Key Telemetry Strip */}
+            {/* Key Telemetry Strip — Clean & Non-Clipped on 360px */}
             <div
-              className="mt-8 grid grid-cols-3 gap-4 border-t pt-6"
+              className="mt-7 grid grid-cols-3 gap-2 border-t pt-5 sm:mt-8 sm:gap-4 sm:pt-6"
               style={{ borderColor: 'var(--border-primary)' }}
             >
-              <div>
+              <div className="min-w-0">
                 <div
-                  className="font-mono-tech tabular-nums text-2xl font-extrabold sm:text-3xl"
+                  className="font-mono-tech tabular-nums text-lg font-extrabold sm:text-3xl"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  7–14<span className="text-sm font-semibold" style={{ color: 'var(--accent)' }}> hr</span>
+                  7–14<span className="text-xs font-semibold sm:text-sm" style={{ color: 'var(--accent)' }}> hr</span>
                 </div>
-                <div className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                  Waktu Rilis Produksi
+                <div className="mt-0.5 text-[11px] leading-snug sm:text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Rilis Produksi
                 </div>
               </div>
-              <div>
+              <div className="min-w-0">
                 <div
-                  className="font-mono-tech tabular-nums text-2xl font-extrabold sm:text-3xl"
+                  className="font-mono-tech tabular-nums text-lg font-extrabold sm:text-3xl"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  99<span className="text-sm font-semibold" style={{ color: 'var(--accent)' }}>/100</span>
+                  99<span className="text-xs font-semibold sm:text-sm" style={{ color: 'var(--accent)' }}>/100</span>
                 </div>
-                <div className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                  Skor Core Web Vitals
+                <div className="mt-0.5 text-[11px] leading-snug sm:text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Core Web Vitals
                 </div>
               </div>
-              <div>
+              <div className="min-w-0">
                 <div
-                  className="font-mono-tech tabular-nums text-2xl font-extrabold sm:text-3xl"
+                  className="font-mono-tech tabular-nums text-lg font-extrabold sm:text-3xl"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  +180<span className="text-sm font-semibold" style={{ color: 'var(--accent)' }}>%</span>
+                  +180<span className="text-xs font-semibold sm:text-sm" style={{ color: 'var(--accent)' }}>%</span>
                 </div>
-                <div className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                  Rata-rata Kenaikan Leads
+                <div className="mt-0.5 text-[11px] leading-snug sm:text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Kenaikan Leads
                 </div>
               </div>
             </div>
           </div>
 
           {/* Right High-Tech Interactive Telemetry & Device Simulator */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div className="hud-panel hud-reticle overflow-hidden rounded-2xl">
               {/* Top Simulator Control Bar */}
               <div
-                className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"
+                className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2.5 sm:px-4 sm:py-3"
                 style={{
                   borderColor: 'var(--border-primary)',
                   backgroundColor: 'var(--bg-elevated)',
                 }}
               >
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1">
                   {HERO_SCENARIOS.map((sc, idx) => {
                     const isActive = idx === scenarioIdx;
                     return (
@@ -200,7 +200,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                           hudAudio.playToggle(true);
                           setScenarioIdx(idx);
                         }}
-                        className="rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors"
+                        className="rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors sm:text-xs"
                         style={{
                           backgroundColor: isActive ? 'var(--accent)' : 'transparent',
                           color: isActive ? 'var(--accent-contrast)' : 'var(--text-secondary)',
@@ -214,7 +214,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
                 {/* Desktop / Mobile Switcher */}
                 <div
-                  className="flex items-center rounded-lg border p-0.5"
+                  className="hidden items-center rounded-lg border p-0.5 sm:flex"
                   style={{
                     borderColor: 'var(--border-primary)',
                     backgroundColor: 'var(--bg-surface)',
@@ -254,10 +254,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
 
               {/* Simulated Browser / Device Frame */}
-              <div className="relative p-4 sm:p-5">
+              <div className="relative p-3 sm:p-5">
                 <div
-                  className={`relative mx-auto overflow-hidden rounded-xl border transition-all duration-300 ${
-                    deviceMode === 'mobile' ? 'max-w-[300px]' : 'w-full'
+                  className={`relative mx-auto w-full overflow-hidden rounded-xl border transition-all duration-300 ${
+                    deviceMode === 'mobile' ? 'sm:max-w-[300px]' : ''
                   }`}
                   style={{
                     borderColor: 'var(--border-primary)',
@@ -268,19 +268,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
                   {/* Browser URL Bar */}
                   <div
-                    className="flex items-center justify-between border-b px-3.5 py-2"
+                    className="flex items-center justify-between gap-2 border-b px-3 py-2 sm:px-3.5"
                     style={{
                       borderColor: 'var(--border-primary)',
                       backgroundColor: 'var(--bg-elevated)',
                     }}
                   >
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full opacity-40" style={{ backgroundColor: 'var(--text-muted)' }} />
                       <span className="h-2 w-2 rounded-full opacity-40" style={{ backgroundColor: 'var(--text-muted)' }} />
                       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
                     </div>
                     <span
-                      className="font-mono-tech truncate rounded border px-2 py-0.5 text-[10px]"
+                      className="font-mono-tech min-w-0 truncate rounded border px-2 py-0.5 text-[10px]"
                       style={{
                         borderColor: 'var(--border-primary)',
                         backgroundColor: 'var(--bg-surface)',
@@ -290,7 +290,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       https://{activeScenario.domain}
                     </span>
                     <span
-                      className="font-mono-tech text-[10px] font-semibold"
+                      className="font-mono-tech shrink-0 text-[10px] font-semibold"
                       style={{ color: 'var(--accent)' }}
                     >
                       TLS 1.3
@@ -298,17 +298,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </div>
 
                   {/* Inside Simulated UI */}
-                  <div className="relative z-20 p-4 sm:p-5">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
+                  <div className="relative z-20 p-3.5 sm:p-5">
+                    <div className="flex items-start justify-between gap-3 sm:gap-4">
+                      <div className="min-w-0 flex-1">
                         <span
-                          className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider"
+                          className="font-mono-tech block truncate text-[10px] font-semibold uppercase tracking-wider"
                           style={{ color: 'var(--accent)' }}
                         >
                           {activeScenario.code}
                         </span>
                         <h3
-                          className="mt-1 text-base font-bold leading-snug sm:text-lg"
+                          className="mt-1 text-sm font-bold leading-snug sm:text-lg"
                           style={{ color: 'var(--text-primary)' }}
                         >
                           {activeScenario.headline}
@@ -322,8 +322,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       </div>
 
                       {/* Animated SVG Circular Lighthouse Score */}
-                      <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
-                        <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64">
+                      <div className="relative flex h-14 w-14 shrink-0 items-center justify-center sm:h-16 sm:w-16">
+                        <svg className="h-full w-full -rotate-90" viewBox="0 0 64 64">
                           <circle
                             cx="32"
                             cy="32"
@@ -347,7 +347,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center">
                           <span
-                            className="font-mono-tech tabular-nums text-sm font-extrabold"
+                            className="font-mono-tech tabular-nums text-xs font-extrabold sm:text-sm"
                             style={{ color: 'var(--text-primary)' }}
                           >
                             {activeScenario.lighthouse}
@@ -363,24 +363,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     </div>
 
                     {/* Telemetry Metrics Grid */}
-                    <div className="mt-4 grid grid-cols-3 gap-2">
+                    <div className="mt-4 grid grid-cols-1 gap-2 min-[400px]:grid-cols-3">
                       {activeScenario.telemetryFeed.map((item) => (
                         <div
                           key={item.label}
-                          className="rounded-lg border p-2.5"
+                          className="min-w-0 rounded-lg border p-2.5"
                           style={{
                             backgroundColor: 'var(--bg-surface)',
                             borderColor: 'var(--border-primary)',
                           }}
                         >
                           <div
-                            className="font-mono-tech text-[9px] uppercase tracking-wider"
+                            className="font-mono-tech truncate text-[9px] uppercase tracking-wider"
                             style={{ color: 'var(--text-muted)' }}
                           >
                             {item.label}
                           </div>
                           <div
-                            className="font-mono-tech tabular-nums mt-1 text-xs font-bold sm:text-sm"
+                            className="font-mono-tech tabular-nums mt-0.5 truncate text-xs font-bold sm:mt-1 sm:text-sm"
                             style={{ color: 'var(--text-primary)' }}
                           >
                             {item.value}
@@ -390,19 +390,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     </div>
 
                     {/* Interactive Terminal Action */}
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t pt-3.5" style={{ borderColor: 'var(--border-primary)' }}>
+                    <div
+                      className="mt-4 flex flex-col items-stretch justify-between gap-2.5 border-t pt-3.5 sm:flex-row sm:items-center"
+                      style={{ borderColor: 'var(--border-primary)' }}
+                    >
                       <button
                         type="button"
                         onClick={handleRunSimulation}
-                        className="btn-tech-primary rounded-lg px-3.5 py-2 text-xs"
+                        className="btn-tech-primary min-h-[38px] rounded-lg px-3.5 py-2 text-xs"
                       >
                         <Terminal className="h-3.5 w-3.5" />
                         <span>{activeScenario.primaryActionLabel}</span>
                       </button>
 
-                      <div className="font-mono-tech flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                        <CheckCircle2 className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                        <span>
+                      <div
+                        className="font-mono-tech flex items-center justify-center gap-1.5 text-[11px] sm:justify-start"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                        <span className="truncate">
                           {simStep > 0
                             ? `EXEC #${simStep} // LCP ${activeScenario.lcp}`
                             : `KONVERSI ${activeScenario.conversionDelta}`}
@@ -419,7 +425,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* Bottom Tech Stack Marquee */}
       <div
-        className="overflow-hidden border-t py-3"
+        className="w-full overflow-hidden border-t py-3"
         style={{
           borderColor: 'var(--border-primary)',
           backgroundColor: 'var(--bg-surface)',
@@ -427,15 +433,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       >
         <div className="animate-tech-marquee">
           {[...TECH_STACK_MARQUEE, ...TECH_STACK_MARQUEE].map((tech, idx) => (
-            <div key={`${tech}-${idx}`} className="flex items-center">
+            <div key={`${tech}-${idx}`} className="flex shrink-0 items-center">
               <span
-                className="font-mono-tech px-5 text-[11px] font-semibold tracking-widest"
+                className="font-mono-tech whitespace-nowrap px-4 text-[10px] font-semibold tracking-widest sm:px-5 sm:text-[11px]"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 {tech}
               </span>
               <span
-                className="h-1.5 w-1.5 rounded-full"
+                className="h-1.5 w-1.5 shrink-0 rounded-full"
                 style={{ backgroundColor: 'var(--accent)' }}
               />
             </div>

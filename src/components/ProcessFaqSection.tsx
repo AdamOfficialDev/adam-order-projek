@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import {
   ArrowUpRight,
   ChevronDown,
-  GitBranch,
-  HelpCircle,
+  Clock3,
+  Cpu,
   Quote,
+  ShieldCheck,
   Terminal,
 } from 'lucide-react';
 import {
@@ -22,278 +23,266 @@ interface ProcessFaqSectionProps {
 export const ProcessFaqSection: React.FC<ProcessFaqSectionProps> = ({
   onOpenConsultation,
 }) => {
-  const [openFaqId, setOpenFaqId] = useState<string>(FAQ_ITEMS[0]?.id ?? 'faq-1');
+  const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
 
   return (
     <>
-      {/* SECTION 05: ENGINEERING PROCESS & CLIENT VALIDATION */}
+      {/* SECTION 05: ENGINEERING PIPELINE & TESTIMONIALS */}
       <section
         id="process"
-        className="bg-architect-grid border-b py-16 sm:py-24"
-        style={{
-          borderColor: 'var(--border-primary)',
-          backgroundColor: 'var(--bg-page)',
-        }}
+        className="border-t border-[var(--border-primary)] py-14 sm:py-20 lg:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-10 lg:grid-cols-12">
-            {/* Sticky Left Intro */}
-            <div className="lg:col-span-5">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Sticky Left Overview */}
+            <div className="min-w-0 lg:col-span-5">
               <div className="lg:sticky lg:top-24">
-                <span
-                  className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider"
-                  style={{
-                    backgroundColor: 'var(--accent-soft)',
-                    color: 'var(--accent)',
-                    border: '1px solid var(--accent-border)',
-                  }}
-                >
-                  <GitBranch className="h-3.5 w-3.5" />
-                  05 // PIPELINE EKSEKUSI TERUKUR
-                </span>
-                <h2
-                  className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  Dari Blueprint Hingga Tayang dengan Kontrol Penuh
+                <div className="mb-2.5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent)]">
+                  <span>05 // DELIVERY PIPELINE</span>
+                </div>
+                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
+                  Proses Eksekusi Presisi dari Blueprint ke Production.
                 </h2>
-                <p
-                  className="mt-3 text-sm leading-relaxed sm:text-base"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Tidak ada proses gelap atau jadwal molor tanpa kabar. Anda memantau
-                  progres di setiap fase melalui link staging preview real-time.
+                <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                  Setiap fase memiliki milestone terukur, link staging yang bisa Anda pantau real-time,
+                  dan serah terima penuh seluruh aset digital.
                 </p>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    hudAudio.playClick();
-                    onOpenConsultation({ source: 'Process Pipeline CTA' });
-                  }}
-                  className="btn-tech-primary mt-6 rounded-xl px-5 py-3 text-xs"
-                >
-                  <span>Jadwalkan Sesi Discovery Gratis</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </button>
+                <div className="surface-card hud-reticle mt-6 p-4 sm:p-5">
+                  <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                    <Cpu className="h-3.5 w-3.5 shrink-0" />
+                    <span>Standard Operating SLA</span>
+                  </div>
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    <div className="min-w-0 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-elevated)] p-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                        Kepemilikan
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
+                        100% Milik Klien
+                      </p>
+                    </div>
+                    <div className="min-w-0 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-elevated)] p-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                        Skema Bayar
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
+                        DP 50% / Lunas 50%
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      hudAudio.playClick();
+                      onOpenConsultation({
+                        source: 'Delivery Pipeline CTA',
+                        notes: 'Ingin menjadwalkan sesi discovery blueprint proyek website UMKM.',
+                      });
+                    }}
+                    className="btn-accent mt-4 inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold"
+                  >
+                    Jadwalkan Discovery Call
+                    <ArrowUpRight className="h-4 w-4 shrink-0" />
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* Right 4-Step Pipeline */}
-            <div className="space-y-4 lg:col-span-7">
-              {PROCESS_STEPS.map((item) => (
-                <div
+            <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-7">
+              {(PROCESS_STEPS ?? []).map((item) => (
+                <article
                   key={item.step}
-                  className="hud-panel hud-panel-interactive hud-reticle rounded-2xl p-5 sm:p-6"
+                  className="surface-card surface-card-interactive p-4 sm:p-6"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className="font-mono-tech rounded px-2 py-0.5 text-xs font-extrabold"
-                        style={{
-                          backgroundColor: 'var(--accent)',
-                          color: 'var(--accent-contrast)',
-                        }}
-                      >
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] font-mono text-xs font-bold text-[var(--accent)]">
                         {item.step}
                       </span>
-                      <span
-                        className="font-mono-tech text-xs font-bold tracking-wider"
-                        style={{ color: 'var(--accent)' }}
-                      >
-                        {item.phase}
+                      <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                        PHASE // {item.phase}
                       </span>
                     </div>
-                    <span
-                      className="font-mono-tech rounded border px-2.5 py-0.5 text-[11px]"
-                      style={{
-                        borderColor: 'var(--border-primary)',
-                        backgroundColor: 'var(--bg-elevated)',
-                        color: 'var(--text-secondary)',
-                      }}
-                    >
+
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-primary)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]">
+                      <Clock3 className="h-3 w-3 shrink-0 text-[var(--accent)]" />
                       {item.duration}
                     </span>
                   </div>
 
-                  <h3
-                    className="mt-3 text-lg font-extrabold tracking-tight"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
+                  <h3 className="mt-3.5 text-base font-bold tracking-tight sm:text-lg">
                     {item.title}
                   </h3>
-                  <p
-                    className="mt-1.5 text-sm leading-relaxed"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                     {item.description}
                   </p>
 
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {item.deliverables.map((del) => (
+                  <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[var(--border-primary)] pt-3.5">
+                    {(item.deliverables ?? []).map((del) => (
                       <span
                         key={del}
-                        className="font-mono-tech inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px]"
-                        style={{
-                          borderColor: 'var(--border-primary)',
-                          backgroundColor: 'var(--bg-elevated)',
-                          color: 'var(--text-primary)',
-                        }}
+                        className="rounded-md border border-[var(--border-primary)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]"
                       >
-                        <Terminal className="h-3 w-3" style={{ color: 'var(--accent)' }} />
-                        {del}
+                        + {del}
                       </span>
                     ))}
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           </div>
 
-          {/* Client Telemetry Testimonials */}
-          <div className="mt-16">
-            <div className="mb-6 flex items-center justify-between">
-              <span
-                className="font-mono-tech text-xs font-bold uppercase tracking-wider"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                VALIDASI KLIEN & DAMPAK TERVERIFIKASI
+          {/* Client Validation Telemetry */}
+          <div className="mt-14 sm:mt-20">
+            <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent)]">
+                  CLIENT VALIDATION LOG
+                </p>
+                <h3 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">
+                  Dampak Terukur di Bisnis Klien UMKM
+                </h3>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                VERIFIED PRODUCTION DEPLOYMENTS
               </span>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-3">
-              {TESTIMONIALS.map((t) => (
-                <div key={t.id} className="hud-panel hud-reticle flex flex-col justify-between rounded-2xl p-5 sm:p-6">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <Quote className="h-5 w-5" style={{ color: 'var(--accent)' }} />
-                      <span
-                        className="font-mono-tech rounded px-2 py-0.5 text-[10px] font-bold"
-                        style={{
-                          backgroundColor: 'var(--accent-soft)',
-                          color: 'var(--accent)',
-                          border: '1px solid var(--accent-border)',
-                        }}
-                      >
+            <div className="grid gap-4 sm:gap-5 md:grid-cols-3">
+              {(TESTIMONIALS ?? []).map((t) => (
+                <article
+                  key={t.id}
+                  className="surface-card hud-reticle flex min-w-0 flex-col justify-between p-4 sm:p-6"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <Quote className="h-5 w-5 shrink-0 text-[var(--accent)]" />
+                      <span className="rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--accent)]">
                         {t.impact}
                       </span>
                     </div>
-                    <p
-                      className="mt-4 text-sm leading-relaxed"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
+                    <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
                       &ldquo;{t.quote}&rdquo;
                     </p>
                   </div>
 
-                  <div
-                    className="mt-5 flex items-center gap-3 border-t pt-4"
-                    style={{ borderColor: 'var(--border-primary)' }}
-                  >
-                    <div
-                      className="font-mono-tech flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-xs font-bold"
-                      style={{
-                        backgroundColor: 'var(--accent-soft)',
-                        borderColor: 'var(--accent-border)',
-                        color: 'var(--accent)',
-                      }}
-                    >
+                  <div className="mt-5 flex items-center gap-3 border-t border-[var(--border-primary)] pt-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-primary)] bg-[var(--bg-elevated)] font-mono text-xs font-bold text-[var(--text-primary)]">
                       {t.avatarInitials}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                      <p className="truncate text-sm font-bold text-[var(--text-primary)]">
                         {t.author}
-                      </div>
-                      <div className="truncate text-xs" style={{ color: 'var(--text-muted)' }}>
-                        {t.role} • {t.company}
-                      </div>
+                      </p>
+                      <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                        {t.role} · {t.company}
+                      </p>
                     </div>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 06: FAQ ACCORDION */}
+      {/* SECTION 06: FAQ */}
       <section
         id="faq"
-        className="py-16 sm:py-24"
-        style={{ backgroundColor: 'var(--bg-surface)' }}
+        className="border-t border-[var(--border-primary)] py-14 sm:py-20 lg:py-24"
       >
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <span
-              className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider"
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                color: 'var(--accent)',
-                border: '1px solid var(--accent-border)',
-              }}
-            >
-              <HelpCircle className="h-3.5 w-3.5" />
-              06 // DOKUMENTASI & FAQ
-            </span>
-            <h2
-              className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              Pertanyaan yang Sering Diajukan
-            </h2>
-            <p className="mt-2 text-sm sm:text-base" style={{ color: 'var(--text-secondary)' }}>
-              Semua hal teknis dan komersial dijelaskan secara transparan di depan.
-            </p>
-          </div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="min-w-0 lg:col-span-5">
+              <div className="mb-2.5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent)]">
+                <span>06 // KNOWLEDGE BASE</span>
+              </div>
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
+                Pertanyaan yang Sering Ditanyakan.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                Transparansi teknis dan operasional sebelum kita mulai membangun website bisnis Anda.
+              </p>
 
-          <div className="mt-10 space-y-3">
-            {FAQ_ITEMS.map((faq) => {
-              const isOpen = openFaqId === faq.id;
-              return (
-                <div
-                  key={faq.id}
-                  className={`overflow-hidden rounded-2xl transition-all ${
-                    isOpen ? 'hud-accent-panel' : 'hud-panel'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      hudAudio.playToggle(!isOpen);
-                      setOpenFaqId(isOpen ? '' : faq.id);
-                    }}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6"
-                    aria-expanded={isOpen}
-                  >
-                    <span
-                      className="text-sm font-bold sm:text-base"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {faq.question}
-                    </span>
-                    <ChevronDown
-                      className="h-4.5 w-4.5 shrink-0 transition-transform duration-200"
-                      style={{
-                        color: isOpen ? 'var(--accent)' : 'var(--text-muted)',
-                        transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+              <div className="surface-card mt-6 p-4 sm:p-5">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
+                    <ShieldCheck className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[var(--text-primary)]">
+                      Masih punya pertanyaan teknis spesifik?
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      Konsultasikan kebutuhan integrasi API, migrasi domain, atau alur order khusus langsung dengan tim engineer kami.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        hudAudio.playClick();
+                        onOpenConsultation({
+                          source: 'FAQ Technical Inquiry',
+                          notes: 'Saya ingin menanyakan detail teknis mengenai proyek website UMKM.',
+                        });
                       }}
-                    />
-                  </button>
-
-                  {isOpen && (
-                    <div
-                      className="border-t px-5 py-4 text-sm leading-relaxed sm:px-6"
-                      style={{
-                        borderColor: 'var(--border-primary)',
-                        color: 'var(--text-secondary)',
-                      }}
+                      className="btn-outline mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-xs font-semibold"
                     >
-                      {faq.answer}
-                    </div>
-                  )}
+                      <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" />
+                      Tanya Engineer
+                    </button>
+                  </div>
                 </div>
-              );
-            })}
+              </div>
+            </div>
+
+            <div className="min-w-0 space-y-3 lg:col-span-7">
+              {(FAQ_ITEMS ?? []).map((item, idx) => {
+                const isOpen = openFaqId === item.id;
+                return (
+                  <div
+                    key={item.id}
+                    className={`surface-card overflow-hidden transition-colors ${
+                      isOpen ? 'border-[var(--accent-border)]' : ''
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        hudAudio.playToggle();
+                        setOpenFaqId(isOpen ? null : item.id);
+                      }}
+                      aria-expanded={isOpen}
+                      className="flex min-h-[56px] w-full items-center justify-between gap-3 p-4 text-left sm:p-5"
+                    >
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span className="mt-0.5 shrink-0 font-mono text-[11px] font-bold text-[var(--accent)]">
+                          0{idx + 1}
+                        </span>
+                        <span className="text-sm font-bold leading-snug text-[var(--text-primary)] sm:text-base">
+                          {item.question}
+                        </span>
+                      </div>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-[var(--accent)]' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {isOpen && (
+                      <div className="border-t border-[var(--border-primary)] bg-[var(--bg-elevated)]/60 px-4 py-3.5 sm:px-5 sm:py-4">
+                        <p className="pl-7 text-sm leading-relaxed text-[var(--text-secondary)]">
+                          {item.answer}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>

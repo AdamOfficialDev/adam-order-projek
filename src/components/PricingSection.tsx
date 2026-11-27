@@ -53,7 +53,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   return (
     <section
       id="pricing"
-      className="border-b py-16 sm:py-24"
+      className="w-full border-b py-12 sm:py-20 lg:py-24"
       style={{
         borderColor: 'var(--border-primary)',
         backgroundColor: 'var(--bg-surface)',
@@ -61,17 +61,17 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header & Care Toggle */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end lg:gap-6">
+          <div className="min-w-0">
             <span
-              className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider"
+              className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider sm:text-[11px]"
               style={{
                 backgroundColor: 'var(--accent-soft)',
                 color: 'var(--accent)',
                 border: '1px solid var(--accent-border)',
               }}
             >
-              <Cpu className="h-3.5 w-3.5" />
+              <Cpu className="h-3.5 w-3.5 shrink-0" />
               04 // PAKET INVESTASI TRANSPARAN
             </span>
             <h2
@@ -87,9 +87,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
             </p>
           </div>
 
-          {/* Scope Toggle Switch */}
+          {/* Scope Toggle Switch — Full width friendly on 360px */}
           <div
-            className="inline-flex self-start rounded-xl border p-1"
+            className="flex w-full rounded-xl border p-1 sm:inline-flex sm:w-auto"
             style={{
               backgroundColor: 'var(--bg-elevated)',
               borderColor: 'var(--border-primary)',
@@ -101,7 +101,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 hudAudio.playToggle(false);
                 setIncludeCare(false);
               }}
-              className="rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors"
+              className="min-h-[40px] flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:flex-initial sm:px-3.5"
               style={{
                 backgroundColor: !includeCare ? 'var(--bg-surface)' : 'transparent',
                 color: !includeCare ? 'var(--text-primary)' : 'var(--text-secondary)',
@@ -116,20 +116,20 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 hudAudio.playToggle(true);
                 setIncludeCare(true);
               }}
-              className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors"
+              className="flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:flex-initial sm:px-3.5"
               style={{
                 backgroundColor: includeCare ? 'var(--accent)' : 'transparent',
                 color: includeCare ? 'var(--accent-contrast)' : 'var(--text-secondary)',
               }}
             >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>+ Priority Care 1 Thn</span>
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+              <span className="whitespace-nowrap">+ Priority Care 1 Thn</span>
             </button>
           </div>
         </div>
 
         {/* 3 Tier Cards */}
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 sm:mt-10 sm:gap-6 lg:grid-cols-3">
           {PRICING_TIERS.map((tier) => {
             const finalPrice = includeCare
               ? tier.setupPrice + tier.careAddonPrice
@@ -138,12 +138,12 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
             return (
               <div
                 key={tier.id}
-                className={`hud-reticle flex flex-col justify-between rounded-2xl p-6 sm:p-7 ${
+                className={`hud-reticle flex min-w-0 flex-col justify-between rounded-2xl p-5 sm:p-7 ${
                   tier.recommended ? 'hud-accent-panel' : 'hud-panel hud-panel-interactive'
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className="font-mono-tech rounded px-2 py-0.5 text-[10px] font-bold uppercase"
                       style={{
@@ -162,12 +162,12 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   </div>
 
                   <h3
-                    className="mt-4 text-xl font-extrabold tracking-tight"
+                    className="mt-4 text-lg font-extrabold tracking-tight sm:text-xl"
                     style={{ color: 'var(--text-primary)' }}
                   >
                     {tier.name}
                   </h3>
-                  <p className="mt-1.5 min-h-[40px] text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  <p className="mt-1.5 text-xs leading-relaxed sm:min-h-[40px]" style={{ color: 'var(--text-secondary)' }}>
                     {tier.tagline}
                   </p>
 
@@ -180,7 +180,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                       {includeCare ? 'SETUP + PRIORITY CARE 12 BLN' : 'BIAYA SETUP SEKALI BAYAR'}
                     </div>
                     <div
-                      className="font-mono-tech tabular-nums mt-1 text-3xl font-extrabold tracking-tight"
+                      className="font-mono-tech tabular-nums mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl"
                       style={{ color: tier.recommended ? 'var(--accent)' : 'var(--text-primary)' }}
                     >
                       {formatRupiah(finalPrice)}
@@ -214,7 +214,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                       notes: `Saya tertarik dengan paket ${tier.name} (${tier.timeline}).`,
                     });
                   }}
-                  className={`mt-7 w-full rounded-xl py-3 text-sm ${
+                  className={`mt-7 min-h-[46px] w-full rounded-xl py-3 text-sm ${
                     tier.recommended ? 'btn-tech-primary' : 'btn-tech-outline'
                   }`}
                 >
@@ -235,62 +235,70 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 hudAudio.playToggle(!showMatrix);
                 setShowMatrix((prev) => !prev);
               }}
-              className="btn-tech-outline rounded-xl px-5 py-2.5 text-xs"
+              className="btn-tech-outline min-h-[42px] w-full rounded-xl px-5 py-2.5 text-xs sm:w-auto"
             >
               <span>
                 {showMatrix
                   ? 'Tutup Matrix Perbandingan Spesifikasi'
-                  : 'Lihat Matrix Perbandingan Spesifikasi Lengkap'}
+                  : 'Lihat Matrix Perbandingan Spesifikasi'}
               </span>
-              {showMatrix ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              {showMatrix ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
             </button>
           </div>
 
           {showMatrix && (
-            <div className="hud-panel animate-panel-enter mt-6 overflow-x-auto rounded-2xl">
-              <table className="w-full min-w-[640px] border-collapse text-left">
-                <thead>
-                  <tr
-                    className="border-b"
-                    style={{
-                      borderColor: 'var(--border-primary)',
-                      backgroundColor: 'var(--bg-elevated)',
-                    }}
-                  >
-                    <th className="font-mono-tech px-5 py-3.5 text-xs font-bold uppercase" style={{ color: 'var(--text-primary)' }}>
-                      Spesifikasi Teknis
-                    </th>
-                    <th className="font-mono-tech px-4 py-3.5 text-center text-xs font-bold uppercase" style={{ color: 'var(--text-secondary)' }}>
-                      Launchpad
-                    </th>
-                    <th className="font-mono-tech px-4 py-3.5 text-center text-xs font-bold uppercase" style={{ color: 'var(--accent)' }}>
-                      Growth Pro
-                    </th>
-                    <th className="font-mono-tech px-4 py-3.5 text-center text-xs font-bold uppercase" style={{ color: 'var(--text-secondary)' }}>
-                      Custom System
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {PRICING_SPEC_MATRIX.map((row, idx) => (
+            <div className="mt-6 min-w-0">
+              <div
+                className="font-mono-tech mb-2 text-right text-[10px] sm:hidden"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                GESER TABEL KE SAMPING →
+              </div>
+              <div className="hud-panel animate-panel-enter w-full overflow-x-auto rounded-2xl">
+                <table className="w-full min-w-[600px] border-collapse text-left">
+                  <thead>
                     <tr
-                      key={row.feature}
-                      className="border-b last:border-b-0"
+                      className="border-b"
                       style={{
                         borderColor: 'var(--border-primary)',
-                        backgroundColor: idx % 2 === 0 ? 'transparent' : 'var(--bg-elevated)',
+                        backgroundColor: 'var(--bg-elevated)',
                       }}
                     >
-                      <td className="px-5 py-3.5 text-xs font-semibold sm:text-sm" style={{ color: 'var(--text-primary)' }}>
-                        {row.feature}
-                      </td>
-                      <td className="px-4 py-3.5 text-center">{renderCellValue(row.launchpad)}</td>
-                      <td className="px-4 py-3.5 text-center">{renderCellValue(row.growth)}</td>
-                      <td className="px-4 py-3.5 text-center">{renderCellValue(row.custom)}</td>
+                      <th className="font-mono-tech px-4 py-3.5 text-xs font-bold uppercase sm:px-5" style={{ color: 'var(--text-primary)' }}>
+                        Spesifikasi Teknis
+                      </th>
+                      <th className="font-mono-tech px-3 py-3.5 text-center text-xs font-bold uppercase sm:px-4" style={{ color: 'var(--text-secondary)' }}>
+                        Launchpad
+                      </th>
+                      <th className="font-mono-tech px-3 py-3.5 text-center text-xs font-bold uppercase sm:px-4" style={{ color: 'var(--accent)' }}>
+                        Growth Pro
+                      </th>
+                      <th className="font-mono-tech px-3 py-3.5 text-center text-xs font-bold uppercase sm:px-4" style={{ color: 'var(--text-secondary)' }}>
+                        Custom System
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {PRICING_SPEC_MATRIX.map((row, idx) => (
+                      <tr
+                        key={row.feature}
+                        className="border-b last:border-b-0"
+                        style={{
+                          borderColor: 'var(--border-primary)',
+                          backgroundColor: idx % 2 === 0 ? 'transparent' : 'var(--bg-elevated)',
+                        }}
+                      >
+                        <td className="px-4 py-3.5 text-xs font-semibold sm:px-5 sm:text-sm" style={{ color: 'var(--text-primary)' }}>
+                          {row.feature}
+                        </td>
+                        <td className="px-3 py-3.5 text-center sm:px-4">{renderCellValue(row.launchpad)}</td>
+                        <td className="px-3 py-3.5 text-center sm:px-4">{renderCellValue(row.growth)}</td>
+                        <td className="px-3 py-3.5 text-center sm:px-4">{renderCellValue(row.custom)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>

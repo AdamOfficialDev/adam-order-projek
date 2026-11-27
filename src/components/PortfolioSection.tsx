@@ -36,11 +36,11 @@ const MiniatureBlueprint: React.FC<{ variant: PortfolioItem['wireframeVariant'] 
   if (variant === 'commerce') {
     return (
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="font-mono-tech text-[9px] uppercase" style={{ color: 'var(--accent)' }}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono-tech truncate text-[9px] uppercase" style={{ color: 'var(--accent)' }}>
             QRIS DIRECT CART
           </span>
-          <span className="font-mono-tech text-[9px]" style={{ color: 'var(--text-muted)' }}>
+          <span className="font-mono-tech shrink-0 text-[9px]" style={{ color: 'var(--text-muted)' }}>
             0.7s LCP
           </span>
         </div>
@@ -68,17 +68,17 @@ const MiniatureBlueprint: React.FC<{ variant: PortfolioItem['wireframeVariant'] 
           ))}
         </div>
         <div
-          className="flex items-center justify-between rounded border px-2 py-1"
+          className="flex items-center justify-between gap-2 rounded border px-2 py-1"
           style={{
             borderColor: 'var(--accent-border)',
             backgroundColor: 'var(--accent-soft)',
           }}
         >
-          <span className="font-mono-tech text-[9px] font-semibold" style={{ color: 'var(--accent)' }}>
+          <span className="font-mono-tech truncate text-[9px] font-semibold" style={{ color: 'var(--accent)' }}>
             2 ITEM // RP 68.000
           </span>
           <span
-            className="font-mono-tech rounded px-1.5 py-0.5 text-[8px] font-bold"
+            className="font-mono-tech shrink-0 rounded px-1.5 py-0.5 text-[8px] font-bold"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-contrast)' }}
           >
             BAYAR QRIS
@@ -91,15 +91,15 @@ const MiniatureBlueprint: React.FC<{ variant: PortfolioItem['wireframeVariant'] 
   if (variant === 'booking') {
     return (
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="font-mono-tech text-[9px] uppercase" style={{ color: 'var(--accent)' }}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono-tech truncate text-[9px] uppercase" style={{ color: 'var(--accent)' }}>
             SLOT MATRIX // REAL-TIME
           </span>
-          <span className="font-mono-tech text-[9px]" style={{ color: 'var(--text-muted)' }}>
+          <span className="font-mono-tech shrink-0 text-[9px]" style={{ color: 'var(--text-muted)' }}>
             WA SYNC
           </span>
         </div>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-1 sm:gap-1.5">
           {['09:00', '10:30', '13:00', '15:30'].map((slot, idx) => (
             <div
               key={slot}
@@ -115,16 +115,16 @@ const MiniatureBlueprint: React.FC<{ variant: PortfolioItem['wireframeVariant'] 
           ))}
         </div>
         <div
-          className="flex items-center justify-between rounded border px-2 py-1"
+          className="flex items-center justify-between gap-2 rounded border px-2 py-1"
           style={{
             borderColor: 'var(--border-primary)',
             backgroundColor: 'var(--bg-surface)',
           }}
         >
-          <span className="font-mono-tech text-[9px]" style={{ color: 'var(--text-secondary)' }}>
+          <span className="font-mono-tech truncate text-[9px]" style={{ color: 'var(--text-secondary)' }}>
             drg. Nadia • Slot Terkunci
           </span>
-          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
         </div>
       </div>
     );
@@ -133,11 +133,11 @@ const MiniatureBlueprint: React.FC<{ variant: PortfolioItem['wireframeVariant'] 
   if (variant === 'estimator') {
     return (
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="font-mono-tech text-[9px] uppercase" style={{ color: 'var(--accent)' }}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono-tech truncate text-[9px] uppercase" style={{ color: 'var(--accent)' }}>
             RAB ENGINE // 48 M²
           </span>
-          <span className="font-mono-tech text-[9px]" style={{ color: 'var(--text-muted)' }}>
+          <span className="font-mono-tech shrink-0 text-[9px]" style={{ color: 'var(--text-muted)' }}>
             PDF EXPORT
           </span>
         </div>
@@ -145,7 +145,7 @@ const MiniatureBlueprint: React.FC<{ variant: PortfolioItem['wireframeVariant'] 
           <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-elevated)' }}>
             <div className="h-full w-2/3 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
           </div>
-          <div className="flex justify-between font-mono-tech text-[9px]">
+          <div className="flex justify-between gap-2 font-mono-tech text-[9px]">
             <span style={{ color: 'var(--text-muted)' }}>GRADE: PREMIUM</span>
             <span style={{ color: 'var(--accent)' }}>RP 184 JT</span>
           </div>
@@ -156,21 +156,21 @@ const MiniatureBlueprint: React.FC<{ variant: PortfolioItem['wireframeVariant'] 
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <span className="font-mono-tech text-[9px] uppercase" style={{ color: 'var(--accent)' }}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono-tech truncate text-[9px] uppercase" style={{ color: 'var(--accent)' }}>
           B2B RFQ PIPELINE
         </span>
-        <span className="font-mono-tech text-[9px]" style={{ color: 'var(--text-muted)' }}>
+        <span className="font-mono-tech shrink-0 text-[9px]" style={{ color: 'var(--text-muted)' }}>
           ISO-9001
         </span>
       </div>
       <div className="grid grid-cols-2 gap-1.5">
-        <div className="rounded border p-1.5" style={{ borderColor: 'var(--border-primary)', backgroundColor: 'var(--bg-surface)' }}>
-          <div className="font-mono-tech text-[8px]" style={{ color: 'var(--text-muted)' }}>ARMADA AKTIF</div>
+        <div className="min-w-0 rounded border p-1.5" style={{ borderColor: 'var(--border-primary)', backgroundColor: 'var(--bg-surface)' }}>
+          <div className="font-mono-tech truncate text-[8px]" style={{ color: 'var(--text-muted)' }}>ARMADA AKTIF</div>
           <div className="font-mono-tech text-xs font-bold" style={{ color: 'var(--text-primary)' }}>42 UNIT</div>
         </div>
-        <div className="rounded border p-1.5" style={{ borderColor: 'var(--accent-border)', backgroundColor: 'var(--accent-soft)' }}>
-          <div className="font-mono-tech text-[8px]" style={{ color: 'var(--accent)' }}>SUHU TERJAGA</div>
+        <div className="min-w-0 rounded border p-1.5" style={{ borderColor: 'var(--accent-border)', backgroundColor: 'var(--accent-soft)' }}>
+          <div className="font-mono-tech truncate text-[8px]" style={{ color: 'var(--accent)' }}>SUHU TERJAGA</div>
           <div className="font-mono-tech text-xs font-bold" style={{ color: 'var(--text-primary)' }}>-18°C SLA</div>
         </div>
       </div>
@@ -208,7 +208,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
   return (
     <section
       id="portfolio"
-      className="border-b py-16 sm:py-24"
+      className="w-full border-b py-12 sm:py-20 lg:py-24"
       style={{
         borderColor: 'var(--border-primary)',
         backgroundColor: 'var(--bg-page)',
@@ -216,17 +216,17 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end lg:gap-6">
+          <div className="min-w-0">
             <span
-              className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider"
+              className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider sm:text-[11px]"
               style={{
                 backgroundColor: 'var(--accent-soft)',
                 color: 'var(--accent)',
                 border: '1px solid var(--accent-border)',
               }}
             >
-              <Layers className="h-3.5 w-3.5" />
+              <Layers className="h-3.5 w-3.5 shrink-0" />
               01 // BLUEPRINT KARYA & STUDI KASUS
             </span>
             <h2
@@ -244,8 +244,8 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
             </p>
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex flex-wrap gap-1.5">
+          {/* Filter Pills — Horizontal Scroll Friendly on 360px */}
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {CATEGORIES.map((category) => {
               const isSelected = selectedCategory === category;
               return (
@@ -256,7 +256,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                     hudAudio.playToggle(true);
                     setSelectedCategory(category);
                   }}
-                  className="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
+                  className="min-h-[38px] shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
                   style={{
                     backgroundColor: isSelected ? 'var(--accent)' : 'var(--bg-surface)',
                     borderColor: isSelected ? 'var(--accent)' : 'var(--border-primary)',
@@ -271,18 +271,18 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
         </div>
 
         {/* Portfolio Grid */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
+        <div className="mt-8 grid gap-5 sm:mt-10 sm:gap-6 md:grid-cols-2">
           {filteredProjects.map((project) => (
             <article
               key={project.id}
               onClick={() => openModal(project)}
-              className="hud-panel hud-panel-interactive hud-reticle group cursor-pointer rounded-2xl p-5 sm:p-6"
+              className="hud-panel hud-panel-interactive hud-reticle group min-w-0 cursor-pointer rounded-2xl p-4 sm:p-6"
             >
               {/* Card Top Meta */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                   <span
-                    className="font-mono-tech rounded px-2 py-0.5 text-[10px] font-bold"
+                    className="font-mono-tech shrink-0 rounded px-2 py-0.5 text-[10px] font-bold"
                     style={{
                       backgroundColor: 'var(--accent-soft)',
                       color: 'var(--accent)',
@@ -292,7 +292,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                     {project.code}
                   </span>
                   <span
-                    className="font-mono-tech text-[11px] font-medium"
+                    className="font-mono-tech truncate text-[10px] font-medium sm:text-[11px]"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     {project.category.toUpperCase()} • {project.year}
@@ -300,7 +300,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                 </div>
 
                 <span
-                  className="font-mono-tech inline-flex items-center gap-1 text-[11px] font-semibold"
+                  className="font-mono-tech inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold"
                   style={{ color: 'var(--accent)' }}
                 >
                   <Zap className="h-3 w-3" />
@@ -310,18 +310,18 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
 
               {/* Title & Client */}
               <h3
-                className="mt-3 text-lg font-extrabold tracking-tight transition-colors sm:text-xl"
+                className="mt-3 text-base font-extrabold tracking-tight transition-colors sm:text-xl"
                 style={{ color: 'var(--text-primary)' }}
               >
                 {project.title}
               </h3>
-              <p className="font-mono-tech mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+              <p className="font-mono-tech mt-0.5 truncate text-xs" style={{ color: 'var(--text-muted)' }}>
                 {project.client}
               </p>
 
               {/* Miniature Wireframe Sandbox */}
               <div
-                className="mt-4 rounded-xl border p-3.5"
+                className="mt-4 rounded-xl border p-3 sm:p-3.5"
                 style={{
                   backgroundColor: 'var(--bg-elevated)',
                   borderColor: 'var(--border-primary)',
@@ -342,9 +342,9 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                 className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
                 style={{ borderColor: 'var(--border-primary)' }}
               >
-                <div>
+                <div className="min-w-0">
                   <div
-                    className="font-mono-tech tabular-nums text-xl font-extrabold"
+                    className="font-mono-tech tabular-nums text-lg font-extrabold sm:text-xl"
                     style={{ color: 'var(--accent)' }}
                   >
                     {project.impactMetric}
@@ -355,7 +355,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                 </div>
 
                 <span
-                  className="inline-flex items-center gap-1.5 text-xs font-bold transition-transform group-hover:translate-x-0.5"
+                  className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold transition-transform group-hover:translate-x-0.5"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   <span>Bedah Blueprint</span>
@@ -370,23 +370,23 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
       {/* Interactive 3-Tab Case Study Modal */}
       {activeProject && (
         <div
-          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-4"
           onClick={() => setActiveProject(null)}
           role="dialog"
           aria-modal="true"
           aria-label={`Detail Blueprint ${activeProject.title}`}
         >
           <div
-            className="hud-panel hud-reticle animate-panel-enter max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl"
+            className="hud-panel hud-reticle animate-panel-enter max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
             <div
-              className="flex items-start justify-between gap-4 border-b px-5 py-4 sm:px-6"
+              className="flex items-start justify-between gap-3 border-b px-4 py-3.5 sm:px-6 sm:py-4"
               style={{ borderColor: 'var(--border-primary)' }}
             >
-              <div>
-                <div className="flex items-center gap-2">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <span
                     className="font-mono-tech rounded px-2 py-0.5 text-[10px] font-bold"
                     style={{
@@ -402,7 +402,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                   </span>
                 </div>
                 <h3
-                  className="mt-1.5 text-xl font-extrabold tracking-tight"
+                  className="mt-1.5 text-lg font-extrabold tracking-tight sm:text-xl"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   {activeProject.title}
@@ -417,16 +417,16 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                   hudAudio.playClick();
                   setActiveProject(null);
                 }}
-                className="btn-tech-outline flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                className="btn-tech-outline flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
                 aria-label="Tutup studi kasus"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* 3-Tab Switcher */}
+            {/* 3-Tab Switcher — Scrollable cleanly on 360px */}
             <div
-              className="flex gap-1 border-b px-5 py-2.5 sm:px-6"
+              className="no-scrollbar flex gap-1.5 overflow-x-auto border-b px-4 py-2.5 sm:px-6"
               style={{
                 borderColor: 'var(--border-primary)',
                 backgroundColor: 'var(--bg-elevated)',
@@ -446,7 +446,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                       hudAudio.playToggle(true);
                       setModalTab(tab.id);
                     }}
-                    className="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+                    className="min-h-[36px] shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
                     style={{
                       backgroundColor: isSelected ? 'var(--accent)' : 'transparent',
                       color: isSelected ? 'var(--accent-contrast)' : 'var(--text-secondary)',
@@ -459,10 +459,10 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
             </div>
 
             {/* Modal Body */}
-            <div className="p-5 sm:p-6">
+            <div className="p-4 sm:p-6">
               {modalTab === 'overview' && (
                 <div className="space-y-5">
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 gap-2.5 min-[440px]:grid-cols-3 sm:gap-3">
                     <div
                       className="rounded-xl border p-3.5"
                       style={{
@@ -603,7 +603,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                     }}
                   >
                     <div className="mb-3 flex items-center gap-2">
-                      <Terminal className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                      <Terminal className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
                       <span className="font-mono-tech text-xs font-bold uppercase" style={{ color: 'var(--text-primary)' }}>
                         CATATAN IMPLEMENTASI ENGINEERING
                       </span>
@@ -643,11 +643,11 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
 
               {/* Modal Footer CTA */}
               <div
-                className="mt-6 flex flex-col items-center justify-between gap-3 border-t pt-5 sm:flex-row"
+                className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t pt-5 sm:flex-row sm:items-center"
                 style={{ borderColor: 'var(--border-primary)' }}
               >
                 <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
-                  <ShieldCheck className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                  <ShieldCheck className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
                   <span>Blueprint ini dapat disesuaikan untuk skala bisnis Anda.</span>
                 </div>
                 <button
@@ -662,7 +662,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                       notes: `Saya ingin sistem dengan standar seperti studi kasus: ${projectTitle}.`,
                     });
                   }}
-                  className="btn-tech-primary w-full rounded-xl px-5 py-2.5 text-xs sm:w-auto"
+                  className="btn-tech-primary min-h-[44px] w-full rounded-xl px-5 py-2.5 text-xs sm:w-auto"
                 >
                   <span>Buat Sistem Seperti Ini</span>
                   <ArrowRight className="h-4 w-4" />

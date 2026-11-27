@@ -1,14 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Calculator,
+  Command,
   Copy,
-  CornerDownLeft,
-  Cpu,
   Layers,
   MessageSquare,
   Moon,
   Search,
-  Sparkles,
   Sun,
   TrendingUp,
   Volume2,
@@ -19,346 +18,321 @@ import {
   ConsultationPrefill,
   STUDIO_EMAIL,
   WHATSAPP_DISPLAY,
-  WHATSAPP_NUMBER,
 } from '../data/agencyData';
 import { hudAudio } from '../utils/hudAudio';
 
 interface CommandPaletteProps {
   isOpen: boolean;
-  onClose: () => void;
   theme: 'light' | 'dark';
-  onToggleTheme: () => void;
   soundEnabled: boolean;
+  onClose: () => void;
+  onToggleTheme: () => void;
   onToggleSound: () => void;
   onOpenConsultation: (prefill?: ConsultationPrefill) => void;
-  onNotify: (title: string, description?: string, code?: string) => void;
+  onNotify: (message: string, detail?: string) => void;
 }
 
-interface CommandItem {
+interface CommandAction {
   id: string;
   group: string;
   label: string;
-  shortcut?: string;
-  description: string;
+  hint: string;
   icon: React.ReactNode;
-  action: () => void;
+  run: () => void;
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   isOpen,
-  onClose,
   theme,
-  onToggleTheme,
   soundEnabled,
+  onClose,
+  onToggleTheme,
   onToggleSound,
   onOpenConsultation,
   onNotify,
 }) => {
   const [query, setQuery] = useState('');
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const scrollToSection = (id: string) => {
+  const navigateTo = (id: string) => {
+    hudAudio.playClick();
+    onClose();
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
-  const commands: CommandItem[] = useMemo(
+  const actions: CommandAction[] = useMemo(
     () => [
       {
-        id: 'consult',
+        id: 'cmd-consult',
         group: 'AKSI UTAMA',
-        label: 'Buka Brief Konsultasi & WhatsApp',
-        shortcut: 'C',
-        description: `Terhubung langsung ke WhatsApp Studio (${WHATSAPP_DISPLAY})`,
-        icon: <MessageSquare className="h-4 w-4" />,
-        action: () => {
+        label: 'Buka Terminal Konsultasi WhatsApp',
+        hint: 'Brief Proyek',
+        icon: <MessageSquare className="h-4 w-4 text-[var(--accent)]" />,
+        run: () => {
+          hudAudio.playClick();
           onClose();
-          onOpenConsultation({ source: 'Command Palette' });
+          onOpenConsultation({
+            source: 'Command Palette (⌘K)',
+            notes: 'Ingin berdiskusi langsung mengenai pembuatan website UMKM.',
+          });
         },
       },
       {
-        id: 'estimator',
-        group: 'NAVIGASI MODUL',
-        label: 'Buka Kalkulator Biaya & Timeline',
-        shortcut: '03',
-        description: 'Hitung estimasi investasi modular & DP 50%',
-        icon: <Calculator className="h-4 w-4" />,
-        action: () => {
-          onClose();
-          scrollToSection('estimator');
-        },
-      },
-      {
-        id: 'roi',
-        group: 'NAVIGASI MODUL',
-        label: 'Simulasi ROI & Break-Even Website',
-        shortcut: '02',
-        description: 'Proyeksi pertumbuhan omzet 6 bulan vs chat manual',
-        icon: <TrendingUp className="h-4 w-4" />,
-        action: () => {
-          onClose();
-          scrollToSection('roi');
-        },
-      },
-      {
-        id: 'portfolio',
-        group: 'NAVIGASI MODUL',
-        label: 'Lihat Blueprint Karya & Case Study',
-        shortcut: '01',
-        description: 'Eksplorasi studi kasus F&B, Klinik, Jasa, & B2B',
+        id: 'cmd-portfolio',
+        group: 'NAVIGASI SEKSI',
+        label: '01 // Blueprint Karya & Studi Kasus',
+        hint: '#portfolio',
         icon: <Layers className="h-4 w-4" />,
-        action: () => {
-          onClose();
-          scrollToSection('portfolio');
-        },
+        run: () => navigateTo('portfolio'),
       },
       {
-        id: 'pricing',
-        group: 'NAVIGASI MODUL',
-        label: 'Bandingkan Paket & Spec Matrix',
-        shortcut: '04',
-        description: 'Lihat 3 tier paket investasi & hak milik 100%',
-        icon: <Sparkles className="h-4 w-4" />,
-        action: () => {
-          onClose();
-          scrollToSection('pricing');
-        },
+        id: 'cmd-roi',
+        group: 'NAVIGASI SEKSI',
+        label: '02 // Simulasi ROI & Break-Even Website',
+        hint: '#roi',
+        icon: <TrendingUp className="h-4 w-4" />,
+        run: () => navigateTo('roi'),
       },
       {
-        id: 'theme',
-        group: 'KONTROL SISTEM',
-        label: theme === 'dark' ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode',
-        shortcut: 'T',
-        description: 'Ganti kalibrasi tampilan 2-warna Monochrome + Cobalt',
+        id: 'cmd-estimator',
+        group: 'NAVIGASI SEKSI',
+        label: '03 // Kalkulator Estimasi Biaya RAB',
+        hint: '#estimator',
+        icon: <Calculator className="h-4 w-4" />,
+        run: () => navigateTo('estimator'),
+      },
+      {
+        id: 'cmd-pricing',
+        group: 'NAVIGASI SEKSI',
+        label: '04 // Paket Harga & Matrix Spesifikasi',
+        hint: '#pricing',
+        icon: <ArrowRight className="h-4 w-4" />,
+        run: () => navigateTo('pricing'),
+      },
+      {
+        id: 'cmd-process',
+        group: 'NAVIGASI SEKSI',
+        label: '05 // Pipeline Eksekusi & Testimoni Klien',
+        hint: '#process',
+        icon: <ArrowRight className="h-4 w-4" />,
+        run: () => navigateTo('process'),
+      },
+      {
+        id: 'cmd-faq',
+        group: 'NAVIGASI SEKSI',
+        label: '06 // Knowledge Base & FAQ',
+        hint: '#faq',
+        icon: <ArrowRight className="h-4 w-4" />,
+        run: () => navigateTo('faq'),
+      },
+      {
+        id: 'cmd-theme',
+        group: 'SISTEM HUD',
+        label: theme === 'dark' ? 'Aktifkan Mode Terang (Light Mode)' : 'Aktifkan Mode Gelap (Dark Mode)',
+        hint: 'Tema 2-Warna',
         icon: theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />,
-        action: () => {
+        run: () => {
           onToggleTheme();
           onClose();
         },
       },
       {
-        id: 'sound',
-        group: 'KONTROL SISTEM',
-        label: soundEnabled ? 'Matikan Efek Suara HUD' : 'Aktifkan Efek Suara HUD',
-        shortcut: 'M',
-        description: 'Toggle synthesized Web Audio micro-feedback',
+        id: 'cmd-sound',
+        group: 'SISTEM HUD',
+        label: soundEnabled ? 'Matikan Efek Suara HUD' : 'Nyalakan Efek Suara HUD',
+        hint: soundEnabled ? 'ON' : 'OFF',
         icon: soundEnabled ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />,
-        action: () => {
+        run: () => {
           onToggleSound();
           onClose();
         },
       },
       {
-        id: 'copy-wa',
-        group: 'UTILITAS KONTAK',
-        label: 'Salin Nomor WhatsApp Studio',
-        description: WHATSAPP_DISPLAY,
+        id: 'cmd-copy-wa',
+        group: 'KONTAK CEPAT',
+        label: `Salin Nomor WhatsApp Studio (${WHATSAPP_DISPLAY})`,
+        hint: 'Clipboard',
         icon: <Copy className="h-4 w-4" />,
-        action: () => {
-          void navigator.clipboard?.writeText(WHATSAPP_NUMBER);
-          hudAudio.playSuccess();
-          onNotify('Nomor WhatsApp Disalin', WHATSAPP_DISPLAY, 'CLIPBOARD // WA');
+        run: async () => {
+          try {
+            await navigator.clipboard.writeText(WHATSAPP_DISPLAY);
+            hudAudio.playSuccess();
+            onNotify('Nomor WhatsApp tersalin', WHATSAPP_DISPLAY);
+          } catch {
+            onNotify('Nomor WhatsApp Studio', WHATSAPP_DISPLAY);
+          }
           onClose();
         },
       },
       {
-        id: 'copy-email',
-        group: 'UTILITAS KONTAK',
-        label: 'Salin Email Studio',
-        description: STUDIO_EMAIL,
+        id: 'cmd-copy-email',
+        group: 'KONTAK CEPAT',
+        label: `Salin Email Studio (${STUDIO_EMAIL})`,
+        hint: 'Clipboard',
         icon: <Copy className="h-4 w-4" />,
-        action: () => {
-          void navigator.clipboard?.writeText(STUDIO_EMAIL);
-          hudAudio.playSuccess();
-          onNotify('Email Studio Disalin', STUDIO_EMAIL, 'CLIPBOARD // MAIL');
+        run: async () => {
+          try {
+            await navigator.clipboard.writeText(STUDIO_EMAIL);
+            hudAudio.playSuccess();
+            onNotify('Email studio tersalin', STUDIO_EMAIL);
+          } catch {
+            onNotify('Email studio', STUDIO_EMAIL);
+          }
           onClose();
         },
       },
     ],
-    [onClose, onNotify, onOpenConsultation, onToggleSound, onToggleTheme, soundEnabled, theme]
+    [theme, soundEnabled, onClose, onToggleTheme, onToggleSound, onOpenConsultation, onNotify]
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return commands;
-    return commands.filter(
-      (cmd) =>
-        cmd.label.toLowerCase().includes(q) ||
-        cmd.description.toLowerCase().includes(q) ||
-        cmd.group.toLowerCase().includes(q)
+    if (!q) return actions;
+    return actions.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.group.toLowerCase().includes(q) ||
+        item.hint.toLowerCase().includes(q)
     );
-  }, [commands, query]);
+  }, [actions, query]);
 
   useEffect(() => {
-    setSelectedIndex(0);
-  }, [query, isOpen]);
+    if (!isOpen) return;
+    setQuery('');
+    setActiveIndex(0);
+    const t = setTimeout(() => inputRef.current?.focus(), 20);
+    return () => clearTimeout(t);
+  }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen) {
-      setQuery('');
-      return;
-    }
-    const handleKey = (e: KeyboardEvent) => {
+    setActiveIndex(0);
+  }, [query]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
+        hudAudio.playClick();
         onClose();
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIndex((prev) => (filtered.length > 0 ? (prev + 1) % filtered.length : 0));
+        setActiveIndex((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex((prev) =>
-          filtered.length > 0 ? (prev - 1 + filtered.length) % filtered.length : 0
+        setActiveIndex((prev) =>
+          filtered.length ? (prev - 1 + filtered.length) % filtered.length : 0
         );
-      } else if (e.key === 'Enter' && filtered[selectedIndex]) {
+      } else if (e.key === 'Enter' && filtered[activeIndex]) {
         e.preventDefault();
-        hudAudio.playClick();
-        filtered[selectedIndex].action();
+        filtered[activeIndex].run();
       }
     };
-
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [filtered, isOpen, onClose, selectedIndex]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, filtered, activeIndex, onClose]);
 
   if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-start justify-center bg-black/60 px-4 pt-16 backdrop-blur-sm sm:pt-24"
-      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 p-3 pt-[8vh] backdrop-blur-md sm:p-6 sm:pt-[12vh]"
       role="dialog"
       aria-modal="true"
-      aria-label="Command Palette"
+      aria-label="Command Palette Navigasi Cepat"
+      onClick={() => {
+        hudAudio.playClick();
+        onClose();
+      }}
     >
       <div
-        className="hud-panel hud-reticle animate-panel-enter w-full max-w-xl overflow-hidden rounded-2xl"
+        className="surface-card hud-reticle flex max-h-[82dvh] w-full max-w-xl flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Search Input Header */}
-        <div
-          className="flex items-center gap-3 border-b px-4 py-3.5"
-          style={{ borderColor: 'var(--border-primary)' }}
-        >
-          <Search className="h-4.5 w-4.5 shrink-0" style={{ color: 'var(--accent)' }} />
+        {/* Search Header */}
+        <div className="flex items-center gap-3 border-b border-[var(--border-primary)] bg-[var(--bg-elevated)] px-4 py-3">
+          <Search className="h-4 w-4 shrink-0 text-[var(--accent)]" />
           <input
+            ref={inputRef}
             type="text"
-            autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ketik perintah: kalkulator, roi, dark mode, konsultasi..."
-            className="w-full bg-transparent text-sm outline-none"
-            style={{ color: 'var(--text-primary)' }}
+            placeholder="Ketik perintah, seksi, atau kalkulator..."
+            className="min-w-0 flex-1 bg-transparent text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none sm:text-sm"
           />
           <button
             type="button"
-            onClick={onClose}
-            className="rounded-md p-1 transition-colors"
-            style={{ color: 'var(--text-muted)' }}
-            aria-label="Tutup Command Palette"
+            onClick={() => {
+              hudAudio.playClick();
+              onClose();
+            }}
+            aria-label="Tutup command palette"
+            className="btn-outline inline-flex h-8 w-8 shrink-0 items-center justify-center"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        {/* Command List */}
-        <div className="max-h-[60vh] overflow-y-auto p-2">
+        {/* Results */}
+        <div className="flex-1 overflow-y-auto p-2 sm:p-2.5">
           {filtered.length === 0 ? (
-            <div className="px-4 py-10 text-center">
-              <Cpu className="mx-auto h-6 w-6 opacity-50" style={{ color: 'var(--text-muted)' }} />
-              <p className="mt-2 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
-                Perintah tidak ditemukan untuk &ldquo;{query}&rdquo;
+            <div className="px-4 py-8 text-center">
+              <p className="font-mono text-xs text-[var(--text-muted)]">
+                Tidak ada perintah yang cocok dengan &ldquo;{query}&rdquo;.
               </p>
             </div>
           ) : (
-            filtered.map((item, idx) => {
-              const isSelected = idx === selectedIndex;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onMouseEnter={() => setSelectedIndex(idx)}
-                  onClick={() => {
-                    hudAudio.playClick();
-                    item.action();
-                  }}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition-colors"
-                  style={{
-                    backgroundColor: isSelected ? 'var(--accent-soft)' : 'transparent',
-                    border: isSelected ? '1px solid var(--accent-border)' : '1px solid transparent',
-                  }}
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
-                      style={{
-                        backgroundColor: isSelected ? 'var(--accent)' : 'var(--bg-elevated)',
-                        borderColor: isSelected ? 'var(--accent)' : 'var(--border-primary)',
-                        color: isSelected ? 'var(--accent-contrast)' : 'var(--accent)',
-                      }}
-                    >
-                      {item.icon}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="truncate text-sm font-semibold"
-                          style={{ color: 'var(--text-primary)' }}
-                        >
+            <div className="space-y-1">
+              {filtered.map((item, index) => {
+                const isActive = index === activeIndex;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={item.run}
+                    className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
+                      isActive
+                        ? 'border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                        : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="shrink-0 text-[var(--text-muted)]">{item.icon}</span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                           {item.label}
-                        </span>
-                        <span
-                          className="font-mono-tech hidden text-[10px] uppercase sm:inline"
-                          style={{ color: 'var(--text-muted)' }}
-                        >
+                        </p>
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                           {item.group}
-                        </span>
+                        </p>
                       </div>
-                      <p
-                        className="truncate text-xs"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        {item.description}
-                      </p>
                     </div>
-                  </div>
-
-                  {item.shortcut && (
-                    <span
-                      className="font-mono-tech shrink-0 rounded border px-1.5 py-0.5 text-[10px]"
-                      style={{
-                        borderColor: 'var(--border-primary)',
-                        backgroundColor: 'var(--bg-elevated)',
-                        color: 'var(--text-secondary)',
-                      }}
-                    >
-                      {item.shortcut}
+                    <span className="hidden shrink-0 rounded-md border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)] sm:inline-block">
+                      {item.hint}
                     </span>
-                  )}
-                </button>
-              );
-            })
+                  </button>
+                );
+              })}
+            </div>
           )}
         </div>
 
         {/* Footer Hints */}
-        <div
-          className="font-mono-tech flex items-center justify-between border-t px-4 py-2 text-[10px]"
-          style={{
-            borderColor: 'var(--border-primary)',
-            backgroundColor: 'var(--bg-elevated)',
-            color: 'var(--text-muted)',
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <span>↑↓ NAVIGASI</span>
-            <span className="inline-flex items-center gap-1">
-              <CornerDownLeft className="h-3 w-3" /> EKSEKUSI
-            </span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-primary)] bg-[var(--bg-elevated)] px-4 py-2.5 font-mono text-[10px] text-[var(--text-muted)]">
+          <div className="flex items-center gap-2">
+            <Command className="h-3 w-3 text-[var(--accent)]" />
+            <span>ADAM DEV // COMMAND HUD</span>
           </div>
-          <span>ESC TUTUP</span>
+          <div className="hidden items-center gap-3 sm:flex">
+            <span>↑↓ Navigasi</span>
+            <span>↵ Jalankan</span>
+            <span>ESC Tutup</span>
+          </div>
         </div>
       </div>
     </div>

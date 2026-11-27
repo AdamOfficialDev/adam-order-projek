@@ -112,7 +112,7 @@ export default function App() {
   }, []);
 
   return (
-    <div id="top" className="min-h-screen antialiased">
+    <div id="top" className="min-h-screen w-full overflow-x-clip antialiased">
       <Navbar
         theme={theme}
         onToggleTheme={handleToggleTheme}
@@ -122,7 +122,7 @@ export default function App() {
         onOpenCommandPalette={() => setCommandOpen(true)}
       />
 
-      <main>
+      <main className="w-full overflow-x-clip">
         <HeroSection
           onOpenConsultation={handleOpenConsultation}
           onNotify={notify}

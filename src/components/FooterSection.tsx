@@ -1,17 +1,18 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ArrowUp,
   ArrowUpRight,
+  Check,
   Command,
   Copy,
   Cpu,
   Mail,
-  MessageSquare,
-  PhoneCall,
-  Terminal,
+  MessageCircle,
+  ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import {
   ConsultationPrefill,
-  STUDIO_DOMAIN,
   STUDIO_EMAIL,
   WHATSAPP_DISPLAY,
   WHATSAPP_NUMBER,
@@ -24,241 +25,304 @@ interface FooterSectionProps {
   onNotify: (title: string, description?: string, code?: string) => void;
 }
 
+const FOOTER_LINKS = [
+  { label: '01 / Studi Kasus', href: '#portfolio' },
+  { label: '02 / Simulasi ROI', href: '#roi' },
+  { label: '03 / Kalkulator RAB', href: '#estimator' },
+  { label: '04 / Paket & Matrix', href: '#pricing' },
+  { label: '05 / Alur & FAQ', href: '#process' },
+];
+
 export const FooterSection: React.FC<FooterSectionProps> = ({
   onOpenConsultation,
   onOpenCommandPalette,
   onNotify,
 }) => {
-  const handleCopy = (value: string, label: string, code: string) => {
+  const [showFloating, setShowFloating] = useState(false);
+  const [copiedField, setCopiedField] = useState<'wa' | 'email' | null>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowFloating(window.scrollY > 340);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const handleCopy = async (value: string, field: 'wa' | 'email', label: string) => {
     hudAudio.playSuccess();
-    void navigator.clipboard?.writeText(value);
-    onNotify(`${label} Disalin`, value, code);
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      onNotify(`${label} Disalin`, value, 'CLIPBOARD // OK');
+      setTimeout(() => setCopiedField(null), 2000);
+    } catch {
+      onNotify(`Salin Manual ${label}`, value, 'CLIPBOARD');
+    }
   };
+
+  const scrollToTop = () => {
+    hudAudio.playClick();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const directWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    'Halo Adam Dev Studio, saya ingin konsultasi pembuatan website UMKM.'
+  )}`;
 
   return (
     <>
-      <footer
-        className="border-t pt-16 pb-12"
-        style={{
-          borderColor: 'var(--border-primary)',
-          backgroundColor: 'var(--bg-page)',
-        }}
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* High-Tech Final CTA Terminal Banner */}
-          <div className="hud-accent-panel hud-reticle relative overflow-hidden rounded-2xl p-6 sm:p-10">
-            <div className="grid items-center gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-8">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className="font-mono-tech inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider"
-                    style={{
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent)',
-                      border: '1px solid var(--accent-border)',
-                    }}
-                  >
-                    <Terminal className="h-3.5 w-3.5" />
-                    READY FOR DEPLOYMENT // SLOT MINGGU INI TERBUKA
+      <footer className="relative border-t border-[var(--border-primary)] pt-14 sm:pt-20 pb-24 sm:pb-12 overflow-x-clip">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* Final CTA Banner */}
+          <div className="surface-card hud-reticle relative overflow-hidden rounded-2xl p-5 sm:p-10 lg:p-14 mb-12 sm:mb-16">
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-10">
+              <div className="min-w-0 max-w-2xl">
+                <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 mb-4">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent)] animate-pulse" />
+                  <span className="font-mono text-[10px] sm:text-[11px] font-semibold tracking-wider text-[var(--accent)] uppercase">
+                    READY TO DEPLOY // SLOT MINGGU INI TERSEDIA
                   </span>
                 </div>
-                <h2
-                  className="mt-4 text-2xl font-extrabold tracking-tight sm:text-4xl"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  Siap Mengubah Pengunjung Menjadi Pelanggan Terukur?
+
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
+                  Siap Upgrade Website UMKM Anda ke Standar{' '}
+                  <span className="text-[var(--accent)]">High-Converting</span>?
                 </h2>
-                <p
-                  className="mt-3 max-w-2xl text-sm leading-relaxed sm:text-base"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Diskusikan kebutuhan website UMKM Anda langsung bersama tim Adam Dev Studio.
-                  Dapatkan audit struktur halaman & estimasi transparan tanpa biaya komitmen.
+
+                <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                  Diskusikan target omzet, integrasi QRIS/WhatsApp, dan estimasi timeline proyek Anda
+                  langsung bersama tim engineering—gratis tanpa komitmen di awal.
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3 lg:col-span-4">
+              <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3 shrink-0 w-full lg:w-auto">
                 <button
                   type="button"
                   onClick={() => {
                     hudAudio.playClick();
-                    onOpenConsultation({ source: 'Final CTA Banner' });
+                    onOpenConsultation({
+                      source: 'Final CTA Banner',
+                      notes: 'Ingin konsultasi rancangan website UMKM dan estimasi jadwal pengerjaan.',
+                    });
                   }}
-                  className="btn-tech-primary w-full rounded-xl px-5 py-3.5 text-sm"
+                  className="btn-accent inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold min-h-[48px] w-full sm:w-auto whitespace-nowrap"
                 >
-                  <MessageSquare className="h-4 w-4" />
+                  <Sparkles className="h-4 w-4 shrink-0" />
                   <span>Mulai Konsultasi Gratis</span>
-                  <ArrowUpRight className="h-4 w-4" />
+                  <ArrowUpRight className="h-4 w-4 shrink-0" />
                 </button>
+
                 <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                  href={directWaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => hudAudio.playClick()}
-                  className="btn-tech-outline w-full rounded-xl px-5 py-3 text-sm"
+                  className="btn-outline inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold min-h-[48px] w-full sm:w-auto whitespace-nowrap"
                 >
-                  <PhoneCall className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-                  <span className="font-mono-tech text-xs">{WHATSAPP_DISPLAY}</span>
+                  <MessageCircle className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                  <span>Chat WhatsApp</span>
                 </a>
               </div>
             </div>
           </div>
 
-          {/* Footer Grid */}
-          <div className="mt-14 grid gap-10 border-b pb-12 sm:grid-cols-2 lg:grid-cols-12" style={{ borderColor: 'var(--border-primary)' }}>
-            {/* Studio Col */}
-            <div className="lg:col-span-5">
+          {/* Main Footer Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 sm:pb-12">
+            {/* Brand Column */}
+            <div className="sm:col-span-2 lg:col-span-5 min-w-0">
               <div className="flex items-center gap-3">
-                <div
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border"
-                  style={{
-                    backgroundColor: 'var(--accent-soft)',
-                    borderColor: 'var(--accent-border)',
-                    color: 'var(--accent)',
-                  }}
-                >
-                  <Cpu className="h-4.5 w-4.5" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
+                  <Cpu className="h-5 w-5" />
                 </div>
-                <div>
-                  <div className="text-base font-extrabold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                    ADAM DEV STUDIO
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base font-extrabold tracking-tight text-[var(--text-primary)]">
+                      ADAM DEV
+                    </span>
+                    <span className="rounded border border-[var(--border-primary)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)]">
+                      STUDIO
+                    </span>
                   </div>
-                  <div className="font-mono-tech text-[10px] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                    HIGH-CONVERSION UMKM WEB ENGINEERING
-                  </div>
+                  <p className="font-mono text-[11px] text-[var(--text-muted)] truncate">
+                    UMKM WEB &amp; CONVERSION ENGINEERING
+                  </p>
                 </div>
               </div>
-              <p className="mt-4 max-w-sm text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Partner engineering digital untuk UMKM & perusahaan bertumbuh di Indonesia.
-                Fokus pada kecepatan 98+ Lighthouse, arsitektur modern, dan konversi WhatsApp/QRIS.
+
+              <p className="mt-4 max-w-md text-sm text-[var(--text-secondary)] leading-relaxed">
+                Partner engineering digital untuk UMKM &amp; bisnis bertumbuh di Indonesia. Fokus pada
+                kecepatan akses sub-detik, UI/UX presisi, dan alur transaksi otomatis.
               </p>
 
-              <div className="mt-5 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleCopy(WHATSAPP_NUMBER, 'Nomor WhatsApp', 'CLIPBOARD // WA')}
-                  className="btn-tech-outline rounded-lg px-3 py-1.5 text-xs"
-                >
-                  <Copy className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                  <span className="font-mono-tech">{WHATSAPP_DISPLAY}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(STUDIO_EMAIL, 'Email Studio', 'CLIPBOARD // MAIL')}
-                  className="btn-tech-outline rounded-lg px-3 py-1.5 text-xs"
-                >
-                  <Mail className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                  <span className="font-mono-tech">{STUDIO_EMAIL}</span>
-                </button>
-              </div>
-            </div>
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                  <span>100% Source Code Ownership</span>
+                </div>
 
-            {/* Navigation Col */}
-            <div className="lg:col-span-3">
-              <h4
-                className="font-mono-tech text-xs font-semibold uppercase tracking-wider"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                MODUL NAVIGASI
-              </h4>
-              <ul className="mt-4 space-y-2.5 text-sm">
-                {[
-                  { href: '#portfolio', label: '01 / Blueprint Karya' },
-                  { href: '#roi', label: '02 / Simulasi ROI' },
-                  { href: '#estimator', label: '03 / Kalkulator Biaya' },
-                  { href: '#pricing', label: '04 / Paket Investasi' },
-                  { href: '#process', label: '05 / Alur Engineering' },
-                  { href: '#faq', label: '06 / Pertanyaan Umum' },
-                ].map((item) => (
-                  <li key={item.href}>
-                    <a
-                      href={item.href}
-                      onClick={() => hudAudio.playClick()}
-                      className="font-mono-tech text-xs transition-colors hover:underline"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* System Telemetry Col */}
-            <div className="lg:col-span-4">
-              <h4
-                className="font-mono-tech text-xs font-semibold uppercase tracking-wider"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                TELEMETRI & AKSES CEPAT
-              </h4>
-              <div className="hud-panel mt-4 rounded-xl p-4">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
-                    STATUS STUDIO
-                  </span>
-                  <span className="font-mono-tech inline-flex items-center gap-1.5 font-semibold" style={{ color: 'var(--accent)' }}>
-                    <span className="pulse-beacon h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
-                    OPERATIONAL
-                  </span>
-                </div>
-                <div className="mt-2.5 flex items-center justify-between text-xs">
-                  <span className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
-                    RESPON WHATSAPP
-                  </span>
-                  <span className="font-mono-tech font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    &lt; 15 MENIT
-                  </span>
-                </div>
-                <div className="mt-2.5 flex items-center justify-between text-xs">
-                  <span className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
-                    DOMAIN STUDIO
-                  </span>
-                  <span className="font-mono-tech font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    {STUDIO_DOMAIN}
-                  </span>
-                </div>
                 <button
                   type="button"
                   onClick={() => {
                     hudAudio.playClick();
                     onOpenCommandPalette();
                   }}
-                  className="btn-tech-outline mt-4 w-full rounded-lg py-2 text-xs"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)] transition-colors min-h-[36px]"
                 >
-                  <Command className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                  <span>Buka Command Palette (⌘K)</span>
+                  <Command className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  <span>Command Menu</span>
+                  <kbd className="rounded border border-[var(--border-primary)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                    ⌘K
+                  </kbd>
                 </button>
+              </div>
+            </div>
+
+            {/* Navigation Column */}
+            <div className="lg:col-span-3 min-w-0">
+              <h3 className="font-mono text-xs font-semibold tracking-wider text-[var(--text-muted)] uppercase mb-3">
+                Navigasi Arsitektur
+              </h3>
+              <ul className="space-y-1">
+                {FOOTER_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      onClick={() => hudAudio.playClick()}
+                      className="inline-flex min-h-[38px] items-center font-mono text-xs sm:text-sm text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Contact Column */}
+            <div className="lg:col-span-4 min-w-0">
+              <h3 className="font-mono text-xs font-semibold tracking-wider text-[var(--text-muted)] uppercase mb-3">
+                Direct Engineering Desk
+              </h3>
+
+              <div className="space-y-3">
+                {/* WhatsApp Box */}
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] p-3">
+                  <a
+                    href={directWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => hudAudio.playClick()}
+                    className="flex items-center gap-3 min-w-0 flex-1 group"
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                      <MessageCircle className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10px] text-[var(--text-muted)] uppercase">
+                        WhatsApp Studio
+                      </div>
+                      <div className="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate tabular-nums">
+                        {WHATSAPP_DISPLAY}
+                      </div>
+                    </div>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(WHATSAPP_DISPLAY, 'wa', 'Nomor WhatsApp')}
+                    aria-label="Salin nomor WhatsApp"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-primary)] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] transition-colors"
+                  >
+                    {copiedField === 'wa' ? (
+                      <Check className="h-4 w-4 text-[var(--accent)]" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+
+                {/* Email Box */}
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] p-3">
+                  <a
+                    href={`mailto:${STUDIO_EMAIL}`}
+                    onClick={() => hudAudio.playClick()}
+                    className="flex items-center gap-3 min-w-0 flex-1 group"
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-primary)] text-[var(--text-secondary)]">
+                      <Mail className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10px] text-[var(--text-muted)] uppercase">
+                        Email Brief
+                      </div>
+                      <div className="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate">
+                        {STUDIO_EMAIL}
+                      </div>
+                    </div>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(STUDIO_EMAIL, 'email', 'Email Studio')}
+                    aria-label="Salin email studio"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-primary)] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] transition-colors"
+                  >
+                    {copiedField === 'email' ? (
+                      <Check className="h-4 w-4 text-[var(--accent)]" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Bottom Bar */}
-          <div className="mt-8 flex flex-col items-center justify-between gap-3 text-xs sm:flex-row">
-            <p className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
-              © {new Date().getFullYear()} ADAM DEV STUDIO — BUILT WITH PRECISION 2-COLOR ARCHITECTURE.
-            </p>
-            <p className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
-              JAKARTA // REMOTE INDONESIA
-            </p>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-[var(--border-primary)] pt-6">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[var(--text-muted)]">
+              <span>© {new Date().getFullYear()} Adam Dev Studio</span>
+              <span className="hidden sm:inline">•</span>
+              <span>2-Color System: Monochrome + Electric Cobalt</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] transition-colors min-h-[38px]"
+            >
+              <span>Kembali ke Atas</span>
+              <ArrowUp className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </footer>
 
-      {/* Floating High-Tech Quick Consult Dock */}
-      <button
-        type="button"
-        onClick={() => {
-          hudAudio.playClick();
-          onOpenConsultation({ source: 'Floating Quick Consult' });
-        }}
-        className="btn-tech-primary fixed bottom-5 left-5 z-40 rounded-full px-4 py-3 text-xs shadow-2xl sm:bottom-6 sm:left-6"
-        aria-label="Konsultasi Cepat WhatsApp"
+      {/* Floating Quick Consult Button — appears after scrolling past Hero so it never overlaps mobile 360px hero metrics */}
+      <div
+        className={`fixed bottom-4 right-4 z-40 transition-all duration-300 ${
+          showFloating
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 translate-y-4 pointer-events-none'
+        }`}
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <span className="pulse-beacon h-2 w-2 rounded-full bg-white" />
-        <MessageSquare className="h-4 w-4" />
-        <span className="hidden sm:inline">Konsultasi Proyek</span>
-      </button>
+        <button
+          type="button"
+          onClick={() => {
+            hudAudio.playClick();
+            onOpenConsultation({
+              source: 'Floating Quick Consult',
+              notes: 'Saya ingin konsultasi cepat mengenai website UMKM.',
+            });
+          }}
+          aria-label="Konsultasi Cepat via WhatsApp"
+          className="btn-accent flex items-center gap-2 rounded-full px-4 py-3 text-xs sm:text-sm font-semibold shadow-lg min-h-[44px]"
+        >
+          <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
+          <MessageCircle className="h-4 w-4 shrink-0" />
+          <span>Konsultasi</span>
+        </button>
+      </div>
     </>
   );
 };

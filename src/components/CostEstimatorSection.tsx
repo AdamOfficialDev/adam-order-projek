@@ -115,7 +115,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
   return (
     <section
       id="estimator"
-      className="bg-architect-grid border-b py-16 sm:py-24"
+      className="bg-architect-grid w-full border-b py-12 sm:py-20 lg:py-24"
       style={{
         borderColor: 'var(--border-primary)',
         backgroundColor: 'var(--bg-page)',
@@ -123,17 +123,17 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end lg:gap-6">
+          <div className="min-w-0">
             <span
-              className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider"
+              className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider sm:text-[11px]"
               style={{
                 backgroundColor: 'var(--accent-soft)',
                 color: 'var(--accent)',
                 border: '1px solid var(--accent-border)',
               }}
             >
-              <Calculator className="h-3.5 w-3.5" />
+              <Calculator className="h-3.5 w-3.5 shrink-0" />
               03 // KALKULATOR INVESTASI & TIMELINE MODULAR
             </span>
             <h2
@@ -155,17 +155,18 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 key={preset.id}
                 type="button"
                 onClick={() => applyPreset(preset.id)}
-                className="btn-tech-outline rounded-lg px-3 py-2 text-xs"
+                className="btn-tech-outline min-h-[38px] rounded-lg px-3 py-2 text-xs"
               >
-                <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
                 <span>{preset.name}</span>
               </button>
             ))}
             <button
               type="button"
               onClick={resetAll}
-              className="btn-tech-outline rounded-lg px-3 py-2 text-xs"
+              className="btn-tech-outline flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg px-3 py-2 text-xs"
               title="Reset Pilihan"
+              aria-label="Reset Pilihan"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -173,17 +174,17 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
         </div>
 
         {/* Main Configurator Grid */}
-        <div className="mt-10 grid gap-8 lg:grid-cols-12">
+        <div className="mt-8 grid gap-6 sm:mt-10 sm:gap-8 lg:grid-cols-12">
           {/* Left Configurator */}
-          <div className="space-y-8 lg:col-span-8">
+          <div className="min-w-0 space-y-8 lg:col-span-8">
             {/* Step 1: Base Plan */}
             <div>
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h3
                   className="font-mono-tech text-xs font-bold uppercase tracking-wider"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  LANGKAH 01 // PILIH FONDASI ARSITEKTUR
+                  LANGKAH 01 // FONDASI ARSITEKTUR
                 </h3>
                 <span className="font-mono-tech text-[11px]" style={{ color: 'var(--text-muted)' }}>
                   PILIH 1 FONDASI
@@ -201,19 +202,19 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                         hudAudio.playToggle(true);
                         setSelectedBaseId(plan.id);
                       }}
-                      className={`rounded-2xl p-4 text-left transition-all ${
+                      className={`min-w-0 rounded-2xl p-4 text-left transition-all ${
                         isSelected ? 'hud-accent-panel' : 'hud-panel hud-panel-interactive'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span
-                          className="font-mono-tech text-[10px] font-semibold uppercase"
+                          className="font-mono-tech truncate text-[10px] font-semibold uppercase"
                           style={{ color: isSelected ? 'var(--accent)' : 'var(--text-muted)' }}
                         >
                           {plan.subtitle}
                         </span>
                         <span
-                          className="flex h-5 w-5 items-center justify-center rounded-full border"
+                          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border"
                           style={{
                             borderColor: isSelected ? 'var(--accent)' : 'var(--border-strong)',
                             backgroundColor: isSelected ? 'var(--accent)' : 'transparent',
@@ -262,12 +263,12 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
 
             {/* Step 2: Addons */}
             <div>
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h3
                   className="font-mono-tech text-xs font-bold uppercase tracking-wider"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  LANGKAH 02 // AKTIFKAN MODUL INTEGRASI
+                  LANGKAH 02 // MODUL INTEGRASI
                 </h3>
                 <span className="font-mono-tech text-[11px]" style={{ color: 'var(--accent)' }}>
                   {selectedAddonIds.length} MODUL AKTIF
@@ -282,14 +283,14 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                       key={addon.id}
                       type="button"
                       onClick={() => toggleAddon(addon.id)}
-                      className="flex items-start justify-between gap-3 rounded-xl border p-4 text-left transition-all"
+                      className="flex min-w-0 items-start justify-between gap-3 rounded-xl border p-4 text-left transition-all"
                       style={{
                         backgroundColor: isActive ? 'var(--accent-soft)' : 'var(--bg-surface)',
                         borderColor: isActive ? 'var(--accent)' : 'var(--border-primary)',
                       }}
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span
                             className="font-mono-tech rounded px-1.5 py-0.5 text-[9px] font-bold"
                             style={{
@@ -339,8 +340,8 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
             </div>
 
             {/* Step 3: Express Priority Switch */}
-            <div className="hud-panel flex flex-col justify-between gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:p-5">
-              <div className="flex items-start gap-3">
+            <div className="hud-panel flex items-center justify-between gap-4 rounded-2xl p-4 sm:p-5">
+              <div className="flex min-w-0 items-start gap-3">
                 <div
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
                   style={{
@@ -351,10 +352,10 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 >
                   <Zap className="h-5 w-5" />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-                      Express Priority Sprint (-35% Durasi Pengerjaan)
+                      Express Priority Sprint (-35% Durasi)
                     </span>
                     <span
                       className="font-mono-tech rounded px-1.5 py-0.5 text-[10px] font-semibold"
@@ -376,11 +377,12 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 type="button"
                 role="switch"
                 aria-checked={expressMode}
+                aria-label="Aktifkan Express Priority Sprint"
                 onClick={() => {
                   hudAudio.playToggle(!expressMode);
                   setExpressMode((prev) => !prev);
                 }}
-                className="relative inline-flex h-7 w-13 shrink-0 cursor-pointer items-center rounded-full border transition-colors"
+                className="relative inline-flex h-7 w-[52px] shrink-0 cursor-pointer items-center rounded-full border transition-colors"
                 style={{
                   backgroundColor: expressMode ? 'var(--accent)' : 'var(--bg-elevated)',
                   borderColor: expressMode ? 'var(--accent)' : 'var(--border-strong)',
@@ -389,7 +391,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 <span
                   className="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform"
                   style={{
-                    transform: expressMode ? 'translateX(26px)' : 'translateX(4px)',
+                    transform: expressMode ? 'translateX(26px)' : 'translateX(3px)',
                   }}
                 />
               </button>
@@ -397,13 +399,13 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
           </div>
 
           {/* Right Live Telemetry Receipt */}
-          <div className="lg:col-span-4">
-            <div className="hud-accent-panel hud-reticle sticky top-24 rounded-2xl p-5 sm:p-6">
-              <div className="flex items-center justify-between border-b pb-3.5" style={{ borderColor: 'var(--border-primary)' }}>
+          <div className="min-w-0 lg:col-span-4">
+            <div className="hud-accent-panel hud-reticle rounded-2xl p-5 sm:p-6 lg:sticky lg:top-24">
+              <div className="flex items-center justify-between gap-2 border-b pb-3.5" style={{ borderColor: 'var(--border-primary)' }}>
                 <span className="font-mono-tech text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
                   RINGKASAN RAB REAL-TIME
                 </span>
-                <span className="font-mono-tech text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <span className="font-mono-tech shrink-0 text-[11px]" style={{ color: 'var(--text-muted)' }}>
                   ±{calculation.finalDays} HARI
                 </span>
               </div>
@@ -411,7 +413,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
               {/* Line Items */}
               <div className="mt-4 space-y-2.5 text-xs">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
                       {selectedBase.name}
                     </div>
@@ -419,14 +421,14 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                       Fondasi Utama
                     </div>
                   </div>
-                  <span className="font-mono-tech tabular-nums font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  <span className="font-mono-tech tabular-nums shrink-0 font-semibold" style={{ color: 'var(--text-primary)' }}>
                     {formatRupiah(selectedBase.price)}
                   </span>
                 </div>
 
                 {selectedAddons.map((addon) => (
                   <div key={addon.id} className="flex items-start justify-between gap-2">
-                    <span style={{ color: 'var(--text-secondary)' }}>+ {addon.name}</span>
+                    <span className="min-w-0" style={{ color: 'var(--text-secondary)' }}>+ {addon.name}</span>
                     <span className="font-mono-tech tabular-nums shrink-0" style={{ color: 'var(--text-primary)' }}>
                       {formatRupiah(addon.price)}
                     </span>
@@ -436,7 +438,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 {expressMode && (
                   <div className="flex items-start justify-between gap-2">
                     <span style={{ color: 'var(--accent)' }}>+ Express Priority (+25%)</span>
-                    <span className="font-mono-tech tabular-nums font-semibold" style={{ color: 'var(--accent)' }}>
+                    <span className="font-mono-tech tabular-nums shrink-0 font-semibold" style={{ color: 'var(--accent)' }}>
                       {formatRupiah(calculation.expressFee)}
                     </span>
                   </div>
@@ -461,15 +463,15 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                   {formatRupiah(calculation.totalPrice)}
                 </div>
 
-                <div className="mt-3 flex items-center justify-between border-t pt-2.5 text-xs" style={{ borderColor: 'var(--border-primary)' }}>
+                <div className="mt-3 flex items-center justify-between gap-2 border-t pt-2.5 text-xs" style={{ borderColor: 'var(--border-primary)' }}>
                   <span style={{ color: 'var(--text-secondary)' }}>DP 50% Mulai Kerja</span>
-                  <span className="font-mono-tech tabular-nums font-bold" style={{ color: 'var(--accent)' }}>
+                  <span className="font-mono-tech tabular-nums shrink-0 font-bold" style={{ color: 'var(--accent)' }}>
                     {formatRupiah(calculation.dpAmount)}
                   </span>
                 </div>
-                <div className="mt-1 flex items-center justify-between text-xs">
-                  <span style={{ color: 'var(--text-secondary)' }}>Pelunasan Saat Siap Tayang</span>
-                  <span className="font-mono-tech tabular-nums font-semibold" style={{ color: 'var(--text-primary)' }}>
+                <div className="mt-1 flex items-center justify-between gap-2 text-xs">
+                  <span style={{ color: 'var(--text-secondary)' }}>Pelunasan Siap Tayang</span>
+                  <span className="font-mono-tech tabular-nums shrink-0 font-semibold" style={{ color: 'var(--text-primary)' }}>
                     {formatRupiah(calculation.totalPrice - calculation.dpAmount)}
                   </span>
                 </div>
@@ -488,7 +490,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                       notes: buildRabSummary(),
                     });
                   }}
-                  className="btn-tech-primary w-full rounded-xl py-3 text-sm"
+                  className="btn-tech-primary min-h-[46px] w-full rounded-xl py-3 text-sm"
                 >
                   <span>Kunci Estimasi & Konsultasi</span>
                   <ArrowUpRight className="h-4 w-4" />
@@ -497,7 +499,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyRab}
-                  className="btn-tech-outline w-full rounded-xl py-2.5 text-xs"
+                  className="btn-tech-outline min-h-[42px] w-full rounded-xl py-2.5 text-xs"
                 >
                   <Copy className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
                   <span>Salin Ringkasan RAB</span>
