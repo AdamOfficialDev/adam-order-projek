@@ -73,7 +73,10 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
 
   return (
     <>
-      <footer className="relative border-t border-[var(--border-primary)] pt-14 sm:pt-20 pb-24 sm:pb-12 overflow-x-clip">
+      <footer
+        className="relative border-t border-[var(--border-primary)] pt-14 sm:pt-20 pb-24 sm:pb-12 overflow-x-clip"
+        style={{ backgroundColor: 'var(--bg-page)' }}
+      >
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Final CTA Banner */}
           <div className="surface-card hud-reticle relative overflow-hidden rounded-2xl p-5 sm:p-10 lg:p-14 mb-12 sm:mb-16">

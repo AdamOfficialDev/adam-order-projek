@@ -49,7 +49,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     <section
       id="hero"
       className="bg-architect-grid bg-spotlight relative w-full overflow-x-clip border-b pt-7 pb-0 sm:pt-12 lg:pt-14"
-      style={{ borderColor: 'var(--border-primary)' }}
+      style={{
+        borderColor: 'var(--border-primary)',
+        backgroundColor: 'var(--bg-page)',
+      }}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-8 pb-10 sm:gap-10 sm:pb-14 lg:grid-cols-12 lg:gap-12">
