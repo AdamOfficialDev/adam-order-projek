@@ -69,12 +69,28 @@
 }
 
 html {
-  scroll-behavior: smooth;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg-page);
   color: var(--text-primary);
   overflow-x: clip;
   max-width: 100%;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
@@ -394,4 +410,44 @@ body {
 
 .animate-toast-in {
   animation: toastSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 60FPS GPU-Composited Tactile Spotlight Card */
+.tactile-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.tactile-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    var(--accent-soft),
+    transparent 65%
+  );
+  transition: opacity 0.22s ease;
+  z-index: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tactile-spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+.pb-safe-dock {
+  padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tech-marquee,
+  .pulse-beacon,
+  .animate-panel-enter,
+  .animate-toast-in {
+    animation: none !important;
+  }
 }

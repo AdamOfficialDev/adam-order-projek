@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUp,
   ArrowUpRight,
@@ -18,6 +19,9 @@ import {
   WHATSAPP_NUMBER,
 } from '../data/agencyData';
 import { hudAudio } from '../utils/hudAudio';
+import { triggerHaptic } from '../utils/microFx';
+import { scrollToSection, scrollToTopSmooth } from '../utils/useLenisScroll';
+import { HUD_SPRING, HudReveal, TactileSpotlightCard } from './MotionPrimitives';
 
 interface FooterSectionProps {
   onOpenConsultation: (prefill?: ConsultationPrefill) => void;
@@ -26,11 +30,12 @@ interface FooterSectionProps {
 }
 
 const FOOTER_LINKS = [
-  { label: '01 / Studi Kasus', href: '#portfolio' },
-  { label: '02 / Simulasi ROI', href: '#roi' },
-  { label: '03 / Kalkulator RAB', href: '#estimator' },
-  { label: '04 / Paket & Matrix', href: '#pricing' },
-  { label: '05 / Alur & FAQ', href: '#process' },
+  { label: '01 / Studi Kasus', id: 'portfolio' },
+  { label: '02 / Simulasi ROI', id: 'roi' },
+  { label: '02B / Kalkulator RAB', id: 'estimator' },
+  { label: '03 / Client Portal Tracker', id: 'tracker' },
+  { label: '04 / Paket & Matrix', id: 'pricing' },
+  { label: '05 / Alur & FAQ', id: 'process' },
 ];
 
 export const FooterSection: React.FC<FooterSectionProps> = ({
@@ -38,6 +43,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
   onOpenCommandPalette,
   onNotify,
 }) => {
+  const reduced = useReducedMotion();
   const [showFloating, setShowFloating] = useState(false);
   const [copiedField, setCopiedField] = useState<'wa' | 'email' | null>(null);
 
@@ -52,6 +58,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
 
   const handleCopy = async (value: string, field: 'wa' | 'email', label: string) => {
     hudAudio.playSuccess();
+    triggerHaptic(10);
     try {
       await navigator.clipboard.writeText(value);
       setCopiedField(field);
@@ -64,7 +71,8 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
 
   const scrollToTop = () => {
     hudAudio.playClick();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    triggerHaptic(8);
+    scrollToTopSmooth();
   };
 
   const directWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
@@ -74,62 +82,69 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
   return (
     <>
       <footer
-        className="relative border-t border-[var(--border-primary)] pt-14 sm:pt-20 pb-24 sm:pb-12 overflow-x-clip"
+        className="relative border-t border-[var(--border-primary)] pt-14 sm:pt-20 pb-28 md:pb-12 overflow-x-clip"
         style={{ backgroundColor: 'var(--bg-page)' }}
       >
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Final CTA Banner */}
-          <div className="surface-card hud-reticle relative overflow-hidden rounded-2xl p-5 sm:p-10 lg:p-14 mb-12 sm:mb-16">
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-10">
-              <div className="min-w-0 max-w-2xl">
-                <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 mb-4">
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent)] animate-pulse" />
-                  <span className="font-mono text-[10px] sm:text-[11px] font-semibold tracking-wider text-[var(--accent)] uppercase">
-                    READY TO DEPLOY // SLOT MINGGU INI TERSEDIA
-                  </span>
+          <HudReveal>
+            <TactileSpotlightCard className="surface-card hud-reticle relative overflow-hidden rounded-2xl p-5 sm:p-10 lg:p-14 mb-12 sm:mb-16">
+              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-10">
+                <div className="min-w-0 max-w-2xl">
+                  <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 mb-4">
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent)] animate-pulse" />
+                    <span className="font-mono text-[10px] sm:text-[11px] font-semibold tracking-wider text-[var(--accent)] uppercase">
+                      READY TO DEPLOY // SLOT MINGGU INI TERSEDIA
+                    </span>
+                  </div>
+
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
+                    Siap Upgrade Website UMKM Anda ke Standar{' '}
+                    <span className="text-[var(--accent)]">High-Converting</span>?
+                  </h2>
+
+                  <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                    Diskusikan target omzet, integrasi QRIS/WhatsApp, dan estimasi timeline proyek Anda
+                    langsung bersama tim engineering—gratis tanpa komitmen di awal.
+                  </p>
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
-                  Siap Upgrade Website UMKM Anda ke Standar{' '}
-                  <span className="text-[var(--accent)]">High-Converting</span>?
-                </h2>
+                <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3 shrink-0 w-full lg:w-auto">
+                  <motion.button
+                    type="button"
+                    whileTap={reduced ? undefined : { scale: 0.98 }}
+                    onClick={() => {
+                      hudAudio.playClick();
+                      triggerHaptic(12);
+                      onOpenConsultation({
+                        source: 'Final CTA Banner',
+                        notes: 'Ingin konsultasi rancangan website UMKM dan estimasi jadwal pengerjaan.',
+                      });
+                    }}
+                    className="btn-accent inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold min-h-[48px] w-full sm:w-auto whitespace-nowrap"
+                  >
+                    <Sparkles className="h-4 w-4 shrink-0" />
+                    <span>Mulai Konsultasi Gratis</span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0" />
+                  </motion.button>
 
-                <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-                  Diskusikan target omzet, integrasi QRIS/WhatsApp, dan estimasi timeline proyek Anda
-                  langsung bersama tim engineering—gratis tanpa komitmen di awal.
-                </p>
+                  <a
+                    href={directWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      hudAudio.playClick();
+                      triggerHaptic(8);
+                    }}
+                    className="btn-outline inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold min-h-[48px] w-full sm:w-auto whitespace-nowrap"
+                  >
+                    <MessageCircle className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                    <span>Chat WhatsApp</span>
+                  </a>
+                </div>
               </div>
-
-              <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3 shrink-0 w-full lg:w-auto">
-                <button
-                  type="button"
-                  onClick={() => {
-                    hudAudio.playClick();
-                    onOpenConsultation({
-                      source: 'Final CTA Banner',
-                      notes: 'Ingin konsultasi rancangan website UMKM dan estimasi jadwal pengerjaan.',
-                    });
-                  }}
-                  className="btn-accent inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold min-h-[48px] w-full sm:w-auto whitespace-nowrap"
-                >
-                  <Sparkles className="h-4 w-4 shrink-0" />
-                  <span>Mulai Konsultasi Gratis</span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0" />
-                </button>
-
-                <a
-                  href={directWaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => hudAudio.playClick()}
-                  className="btn-outline inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold min-h-[48px] w-full sm:w-auto whitespace-nowrap"
-                >
-                  <MessageCircle className="h-4 w-4 shrink-0 text-[var(--accent)]" />
-                  <span>Chat WhatsApp</span>
-                </a>
-              </div>
-            </div>
-          </div>
+            </TactileSpotlightCard>
+          </HudReveal>
 
           {/* Main Footer Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 sm:pb-12">
@@ -169,6 +184,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
                   type="button"
                   onClick={() => {
                     hudAudio.playClick();
+                    triggerHaptic(8);
                     onOpenCommandPalette();
                   }}
                   className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)] transition-colors min-h-[36px]"
@@ -189,14 +205,18 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
               </h3>
               <ul className="space-y-1">
                 {FOOTER_LINKS.map((link) => (
-                  <li key={link.href}>
-                    <a
-                      href={link.href}
-                      onClick={() => hudAudio.playClick()}
-                      className="inline-flex min-h-[38px] items-center font-mono text-xs sm:text-sm text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors"
+                  <li key={link.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        hudAudio.playClick();
+                        triggerHaptic(8);
+                        scrollToSection(link.id);
+                      }}
+                      className="inline-flex min-h-[38px] items-center font-mono text-xs sm:text-sm text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors text-left"
                     >
                       {link.label}
-                    </a>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -288,44 +308,51 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
               <span>2-Color System: Monochrome + Electric Cobalt</span>
             </div>
 
-            <button
+            <motion.button
               type="button"
+              whileTap={reduced ? undefined : { scale: 0.97 }}
               onClick={scrollToTop}
               className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] transition-colors min-h-[38px]"
             >
               <span>Kembali ke Atas</span>
               <ArrowUp className="h-3.5 w-3.5" />
-            </button>
+            </motion.button>
           </div>
         </div>
       </footer>
 
-      {/* Floating Quick Consult Button — appears after scrolling past Hero so it never overlaps mobile 360px hero metrics */}
-      <div
-        className={`fixed bottom-4 right-4 z-40 transition-all duration-300 ${
-          showFloating
-            ? 'opacity-100 translate-y-0 pointer-events-auto'
-            : 'opacity-0 translate-y-4 pointer-events-none'
-        }`}
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-      >
-        <button
-          type="button"
-          onClick={() => {
-            hudAudio.playClick();
-            onOpenConsultation({
-              source: 'Floating Quick Consult',
-              notes: 'Saya ingin konsultasi cepat mengenai website UMKM.',
-            });
-          }}
-          aria-label="Konsultasi Cepat via WhatsApp"
-          className="btn-accent flex items-center gap-2 rounded-full px-4 py-3 text-xs sm:text-sm font-semibold shadow-lg min-h-[44px]"
-        >
-          <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
-          <MessageCircle className="h-4 w-4 shrink-0" />
-          <span>Konsultasi</span>
-        </button>
-      </div>
+      {/* Desktop Floating Quick Consult Button (hidden on mobile because MobileBottomDock handles quick consultation cleanly) */}
+      <AnimatePresence>
+        {showFloating && (
+          <motion.div
+            initial={reduced ? undefined : { opacity: 0, y: 16, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? undefined : { opacity: 0, y: 16, scale: 0.94 }}
+            transition={HUD_SPRING}
+            className="hidden md:block fixed bottom-5 right-5 z-40"
+          >
+            <motion.button
+              type="button"
+              whileHover={reduced ? undefined : { y: -2 }}
+              whileTap={reduced ? undefined : { scale: 0.96 }}
+              onClick={() => {
+                hudAudio.playClick();
+                triggerHaptic(10);
+                onOpenConsultation({
+                  source: 'Floating Quick Consult',
+                  notes: 'Saya ingin konsultasi cepat mengenai website UMKM.',
+                });
+              }}
+              aria-label="Konsultasi Cepat via WhatsApp"
+              className="btn-accent flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold shadow-lg min-h-[44px]"
+            >
+              <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
+              <MessageCircle className="h-4 w-4 shrink-0" />
+              <span>Konsultasi</span>
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 };

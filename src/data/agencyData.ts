@@ -574,6 +574,246 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
 ];
 
+export interface TrackerMilestone {
+  id: string;
+  title: string;
+  phase: '01 DISCOVERY' | '02 ARCHITECTURE' | '03 ENGINEERING' | '04 DEPLOYMENT';
+  status: 'completed' | 'in_progress' | 'upcoming';
+  timestamp: string;
+  deliverable: string;
+  requiresApproval?: boolean;
+}
+
+export interface ClientPortalProject {
+  id: string;
+  ticketCode: string;
+  clientName: string;
+  projectTitle: string;
+  packageTier: string;
+  stagingUrl: string;
+  sprintLabel: string;
+  overallProgress: number;
+  etaDays: number;
+  leadEngineer: string;
+  telemetry: {
+    ttfb: string;
+    bundleSize: string;
+    lighthouse: number;
+    uptime: string;
+  };
+  milestones: TrackerMilestone[];
+  recentLogs: { time: string; event: string; status: 'OK' | 'SYNC' | 'LIVE' }[];
+}
+
+export const CLIENT_PORTAL_PROJECTS: ClientPortalProject[] = [
+  {
+    id: 'portal-kopi',
+    ticketCode: 'ADS-2025-041',
+    clientName: 'Kopi Nusa Roastery',
+    projectTitle: 'Web Storefront & Checkout QRIS 12 Outlet',
+    packageTier: 'Custom Commerce Pro',
+    stagingUrl: 'staging-kopinusa.adamdev.id',
+    sprintLabel: 'SPRINT 03 // FINAL STAGING QA',
+    overallProgress: 92,
+    etaDays: 2,
+    leadEngineer: 'Adam F. (Principal FE)',
+    telemetry: {
+      ttfb: '38ms',
+      bundleSize: '114 KB',
+      lighthouse: 99,
+      uptime: '99.98%',
+    },
+    milestones: [
+      {
+        id: 'm1',
+        title: 'Audit Funnel Order & Struktur Katalog Cabang',
+        phase: '01 DISCOVERY',
+        status: 'completed',
+        timestamp: '10 Feb · 14:20',
+        deliverable: 'Blueprint Sitemap + Skema Varian Menu',
+      },
+      {
+        id: 'm2',
+        title: 'Prototipe Mobile-First & Kalibrasi 2-Warna',
+        phase: '02 ARCHITECTURE',
+        status: 'completed',
+        timestamp: '13 Feb · 17:45',
+        deliverable: 'Interactive Figma HUD + Design Tokens',
+      },
+      {
+        id: 'm3',
+        title: 'Integrasi Midtrans QRIS & Webhook Struk Kasir',
+        phase: '03 ENGINEERING',
+        status: 'completed',
+        timestamp: '18 Feb · 11:10',
+        deliverable: 'Sandbox Payment Test (100% Pass)',
+        requiresApproval: true,
+      },
+      {
+        id: 'm4',
+        title: 'Final Cutover Domain & Google Search Console',
+        phase: '04 DEPLOYMENT',
+        status: 'in_progress',
+        timestamp: 'Estimasi Besok',
+        deliverable: 'Production Edge CDN + Video Panduan',
+        requiresApproval: true,
+      },
+    ],
+    recentLogs: [
+      { time: '14:02', event: 'Edge cache warm-up 12 cabang selesai (LCP 0.64s)', status: 'OK' },
+      { time: '13:45', event: 'Webhook QRIS → WhatsApp nota kasir terverifikasi', status: 'SYNC' },
+      { time: '11:20', event: 'Preview staging-kopinusa.adamdev.id online', status: 'LIVE' },
+    ],
+  },
+  {
+    id: 'portal-klinik',
+    ticketCode: 'ADS-2025-044',
+    clientName: 'Klinik Senyum Nusantara',
+    projectTitle: 'Patient Booking Engine & Auto WA Reminder',
+    packageTier: 'Business Growth Pro + Booking',
+    stagingUrl: 'staging-kliniksenyum.adamdev.id',
+    sprintLabel: 'SPRINT 02 // ENGINE INTEGRATION',
+    overallProgress: 68,
+    etaDays: 5,
+    leadEngineer: 'Rizal M. (Full-Stack)',
+    telemetry: {
+      ttfb: '42ms',
+      bundleSize: '98 KB',
+      lighthouse: 100,
+      uptime: '99.99%',
+    },
+    milestones: [
+      {
+        id: 'k1',
+        title: 'Pemetaan Jadwal 6 Dokter & Poli Spesialis',
+        phase: '01 DISCOVERY',
+        status: 'completed',
+        timestamp: '14 Feb · 10:15',
+        deliverable: 'Matrix Jadwal Anti-Bentrok',
+      },
+      {
+        id: 'k2',
+        title: 'UI/UX Portal Pasien Mobile-First (<45 Detik)',
+        phase: '02 ARCHITECTURE',
+        status: 'completed',
+        timestamp: '17 Feb · 16:30',
+        deliverable: 'Interactive Flow Prototype',
+        requiresApproval: true,
+      },
+      {
+        id: 'k3',
+        title: 'Optimistic Slot Lock & Cron Pengingat WA H-1',
+        phase: '03 ENGINEERING',
+        status: 'in_progress',
+        timestamp: 'Sedang Berjalan (80%)',
+        deliverable: 'Staging Booking Simulator',
+        requiresApproval: true,
+      },
+      {
+        id: 'k4',
+        title: 'SEO Lokal Google Maps & Serah Terima Tim',
+        phase: '04 DEPLOYMENT',
+        status: 'upcoming',
+        timestamp: 'Target 24 Feb',
+        deliverable: 'Production Launch + SOP Front-Desk',
+      },
+    ],
+    recentLogs: [
+      { time: '15:10', event: 'Simulasi anti double-booking 50 request/dtk lolos', status: 'OK' },
+      { time: '12:04', event: 'Template WhatsApp reminder H-24 & H-2 jam disetujui', status: 'SYNC' },
+      { time: '09:30', event: 'Lighthouse Accessibility & SEO mencapai skor 100', status: 'LIVE' },
+    ],
+  },
+  {
+    id: 'portal-rantai',
+    ticketCode: 'ADS-2025-047',
+    clientName: 'PT RantaiLog Distribusi',
+    projectTitle: 'Portal B2B Cold-Chain & Kalkulator RFQ',
+    packageTier: 'Business Growth Pro',
+    stagingUrl: 'staging-rantailog.adamdev.id',
+    sprintLabel: 'SPRINT 04 // DEPLOYED LIVE',
+    overallProgress: 100,
+    etaDays: 0,
+    leadEngineer: 'Adam F. (Principal FE)',
+    telemetry: {
+      ttfb: '31ms',
+      bundleSize: '89 KB',
+      lighthouse: 99,
+      uptime: '100.0%',
+    },
+    milestones: [
+      {
+        id: 'r1',
+        title: 'Audit Positioning B2B & Keyword Logistik',
+        phase: '01 DISCOVERY',
+        status: 'completed',
+        timestamp: '01 Feb · 11:00',
+        deliverable: 'B2B Copywriting & Keyword Map',
+      },
+      {
+        id: 'r2',
+        title: 'Design System Enterprise & Fleet Spec UI',
+        phase: '02 ARCHITECTURE',
+        status: 'completed',
+        timestamp: '04 Feb · 15:40',
+        deliverable: 'High-Contrast Monochrome Blueprint',
+      },
+      {
+        id: 'r3',
+        title: 'Kalkulator Volume Armada & Pipeline RFQ',
+        phase: '03 ENGINEERING',
+        status: 'completed',
+        timestamp: '09 Feb · 18:20',
+        deliverable: 'RFQ Calculator + CRM Webhook',
+        requiresApproval: true,
+      },
+      {
+        id: 'r4',
+        title: 'Serah Terima Source Code & Training Tim Sales',
+        phase: '04 DEPLOYMENT',
+        status: 'completed',
+        timestamp: '12 Feb · 14:00',
+        deliverable: '100% Source Code + SLA 90 Hari',
+        requiresApproval: true,
+      },
+    ],
+    recentLogs: [
+      { time: 'Kemarin', event: '14 RFQ B2B terkualifikasi masuk dalam 7 hari pertama', status: 'OK' },
+      { time: '12 Feb', event: 'DNS cutover portal.rantailog.co.id aktif global', status: 'LIVE' },
+      { time: '11 Feb', event: 'Audit WCAG AA & security headers Grade A+', status: 'SYNC' },
+    ],
+  },
+];
+
+export interface CaseStudyComparisonMetric {
+  label: string;
+  before: string;
+  after: string;
+}
+
+export const PORTFOLIO_METRICS_MAP: Record<string, CaseStudyComparisonMetric[]> = {
+  'kopi-nusa': [
+    { label: 'Waktu Checkout', before: '4–6 Menit (Chat Admin)', after: '14 Detik (QRIS Instan)' },
+    { label: 'Komisi Platform', before: '20% / Transaksi', after: '0% (Direct Margin)' },
+    { label: 'Kecepatan Load', before: '4.8s (Linktree Lambat)', after: '0.7s (Lighthouse 99)' },
+  ],
+  'klinik-senyum': [
+    { label: 'Pasien No-Show', before: '30% Batal Mendadak', after: '10.8% (-64% Turun)' },
+    { label: 'Booking Luar Jam Kerja', before: '0% (Menunggu Admin)', after: '41% Otomatis Malam Hari' },
+    { label: 'Kecepatan Load', before: '5.1s (Web Lama)', after: '0.5s (Lighthouse 100)' },
+  ],
+  'kala-interior': [
+    { label: 'Kualifikasi Prospek', before: 'Banyak Tanya Budget Awal', after: '3.4x Leads Siap Survei' },
+    { label: 'Estimasi RAB Awal', before: 'Manual 2–3 Hari Kerja', after: 'Instan 30 Detik via Web' },
+    { label: 'Kecepatan Galeri', before: '6.2s (Foto Berat)', after: '0.8s (WebP + Edge CDN)' },
+  ],
+  'rantailog-b2b': [
+    { label: 'Konversi RFQ B2B', before: 'Form Kontak Statis', after: '+148% Permintaan Kontrak' },
+    { label: 'Kredibilitas Mobile', before: 'Layout Berantakan', after: 'Presisi WCAG AA & 99 Score' },
+    { label: 'Kecepatan Load', before: '5.2s Server Lambat', after: '0.6s Global Edge CDN' },
+  ],
+};
+
 export function formatRupiah(amount: number): string {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',

@@ -1,18 +1,23 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import './styles.css';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { PortfolioSection } from './components/PortfolioSection';
 import { RoiSimulatorSection } from './components/RoiSimulatorSection';
 import { CostEstimatorSection } from './components/CostEstimatorSection';
+import { ClientPortalTrackerSection } from './components/ClientPortalTrackerSection';
 import { PricingSection } from './components/PricingSection';
 import { ProcessFaqSection } from './components/ProcessFaqSection';
 import { FooterSection } from './components/FooterSection';
 import { ConsultationModal } from './components/ConsultationModal';
 import { CommandPalette } from './components/CommandPalette';
+import { MobileBottomDock } from './components/MobileBottomDock';
+import { TopScrollProgressBar } from './components/MotionPrimitives';
 import { ToastContainer, ToastMessage } from './components/ToastContainer';
 import { ConsultationPrefill } from './data/agencyData';
 import { hudAudio } from './utils/hudAudio';
+import { useLenisScroll } from './utils/useLenisScroll';
 
 const THEME_STORAGE_KEY = 'adamdev-theme';
 
@@ -35,6 +40,9 @@ export default function App() {
     useState<ConsultationPrefill | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  // Smooth 60fps Lenis Scroll (pauses automatically when modals are open)
+  useLenisScroll(consultationOpen || commandOpen);
 
   // Synchronize [data-theme] attribute on root <html>
   useEffect(() => {
@@ -112,61 +120,75 @@ export default function App() {
   }, []);
 
   return (
-    <div id="top" className="min-h-screen w-full overflow-x-clip antialiased">
-      <Navbar
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        soundEnabled={soundEnabled}
-        onToggleSound={handleToggleSound}
-        onOpenConsultation={handleOpenConsultation}
-        onOpenCommandPalette={() => setCommandOpen(true)}
-      />
+    <MotionConfig reducedMotion="user">
+      <div id="top" className="min-h-screen w-full overflow-x-clip antialiased">
+        <TopScrollProgressBar />
 
-      <main className="w-full overflow-x-clip">
-        <HeroSection
+        <Navbar
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          soundEnabled={soundEnabled}
+          onToggleSound={handleToggleSound}
+          onOpenConsultation={handleOpenConsultation}
+          onOpenCommandPalette={() => setCommandOpen(true)}
+        />
+
+        <main className="w-full overflow-x-clip">
+          <HeroSection
+            onOpenConsultation={handleOpenConsultation}
+            onNotify={notify}
+          />
+
+          <PortfolioSection onOpenConsultation={handleOpenConsultation} />
+
+          <RoiSimulatorSection onOpenConsultation={handleOpenConsultation} />
+
+          <CostEstimatorSection
+            onOpenConsultation={handleOpenConsultation}
+            onNotify={notify}
+          />
+
+          <ClientPortalTrackerSection
+            onOpenConsultation={handleOpenConsultation}
+            onNotify={notify}
+          />
+
+          <PricingSection onOpenConsultation={handleOpenConsultation} />
+
+          <ProcessFaqSection onOpenConsultation={handleOpenConsultation} />
+        </main>
+
+        <FooterSection
+          onOpenConsultation={handleOpenConsultation}
+          onOpenCommandPalette={() => setCommandOpen(true)}
+          onNotify={notify}
+        />
+
+        <MobileBottomDock
+          onOpenConsultation={handleOpenConsultation}
+          hidden={consultationOpen || commandOpen}
+        />
+
+        <ConsultationModal
+          isOpen={consultationOpen}
+          onClose={() => setConsultationOpen(false)}
+          prefill={consultationPrefill}
+          onNotify={notify}
+        />
+
+        <CommandPalette
+          isOpen={commandOpen}
+          onClose={() => setCommandOpen(false)}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          soundEnabled={soundEnabled}
+          onToggleSound={handleToggleSound}
           onOpenConsultation={handleOpenConsultation}
           onNotify={notify}
         />
 
-        <PortfolioSection onOpenConsultation={handleOpenConsultation} />
-
-        <RoiSimulatorSection onOpenConsultation={handleOpenConsultation} />
-
-        <CostEstimatorSection
-          onOpenConsultation={handleOpenConsultation}
-          onNotify={notify}
-        />
-
-        <PricingSection onOpenConsultation={handleOpenConsultation} />
-
-        <ProcessFaqSection onOpenConsultation={handleOpenConsultation} />
-      </main>
-
-      <FooterSection
-        onOpenConsultation={handleOpenConsultation}
-        onOpenCommandPalette={() => setCommandOpen(true)}
-        onNotify={notify}
-      />
-
-      <ConsultationModal
-        isOpen={consultationOpen}
-        onClose={() => setConsultationOpen(false)}
-        prefill={consultationPrefill}
-        onNotify={notify}
-      />
-
-      <CommandPalette
-        isOpen={commandOpen}
-        onClose={() => setCommandOpen(false)}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        soundEnabled={soundEnabled}
-        onToggleSound={handleToggleSound}
-        onOpenConsultation={handleOpenConsultation}
-        onNotify={notify}
-      />
-
-      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
-    </div>
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </div>
+    </MotionConfig>
   );
 }

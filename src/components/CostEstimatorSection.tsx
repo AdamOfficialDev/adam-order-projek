@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
   Calculator,
@@ -16,6 +17,13 @@ import {
   formatRupiah,
 } from '../data/agencyData';
 import { hudAudio } from '../utils/hudAudio';
+import { triggerCobaltBurst, triggerHaptic } from '../utils/microFx';
+import {
+  HUD_SPRING,
+  HudReveal,
+  SpringNumber,
+  TactileSpotlightCard,
+} from './MotionPrimitives';
 
 interface CostEstimatorSectionProps {
   onOpenConsultation: (prefill?: ConsultationPrefill) => void;
@@ -26,6 +34,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
   onOpenConsultation,
   onNotify,
 }) => {
+  const reduced = useReducedMotion();
   const [selectedBaseId, setSelectedBaseId] = useState<string>('growth');
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>(['qris', 'analytics']);
   const [expressMode, setExpressMode] = useState<boolean>(false);
@@ -62,15 +71,21 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
 
   const toggleAddon = (id: string) => {
     hudAudio.playToggle(!selectedAddonIds.includes(id));
+    triggerHaptic(8);
     setSelectedAddonIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
-  const applyPreset = (presetId: string) => {
+  const applyPreset = (presetId: string, e: React.MouseEvent<HTMLButtonElement>) => {
     const preset = ESTIMATOR_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
     hudAudio.playSuccess();
+    const rect = e.currentTarget.getBoundingClientRect();
+    triggerCobaltBurst({
+      x: Math.min(0.9, Math.max(0.1, (rect.left + rect.width / 2) / window.innerWidth)),
+      y: Math.min(0.85, Math.max(0.15, (rect.top + rect.height / 2) / window.innerHeight)),
+    });
     setSelectedBaseId(preset.baseId);
     setSelectedAddonIds(preset.addonIds);
     setExpressMode(preset.express);
@@ -79,6 +94,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
 
   const resetAll = () => {
     hudAudio.playClick();
+    triggerHaptic(8);
     setSelectedBaseId('launchpad');
     setSelectedAddonIds([]);
     setExpressMode(false);
@@ -104,6 +120,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
 
   const handleCopyRab = () => {
     hudAudio.playSuccess();
+    triggerHaptic(10);
     void navigator.clipboard?.writeText(buildRabSummary());
     onNotify(
       'Ringkasan RAB Disalin',
@@ -123,55 +140,59 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end lg:gap-6">
-          <div className="min-w-0">
-            <span
-              className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider sm:text-[11px]"
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                color: 'var(--accent)',
-                border: '1px solid var(--accent-border)',
-              }}
-            >
-              <Calculator className="h-3.5 w-3.5 shrink-0" />
-              03 // KALKULATOR INVESTASI & TIMELINE MODULAR
-            </span>
-            <h2
-              className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              Rakit Spesifikasi & Hitung RAB Secara Real-Time
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed sm:text-base" style={{ color: 'var(--text-secondary)' }}>
-              Pilih fondasi arsitektur, aktifkan modul yang benar-benar Anda perlukan, dan
-              kunci estimasi biaya + nominal DP 50% tanpa biaya tersembunyi.
-            </p>
-          </div>
-
-          {/* 1-Click Presets */}
-          <div className="flex flex-wrap items-center gap-2">
-            {ESTIMATOR_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => applyPreset(preset.id)}
-                className="btn-tech-outline min-h-[38px] rounded-lg px-3 py-2 text-xs"
+        <HudReveal>
+          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end lg:gap-6">
+            <div className="min-w-0">
+              <span
+                className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider sm:text-[11px]"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent)',
+                  border: '1px solid var(--accent-border)',
+                }}
               >
-                <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                <span>{preset.name}</span>
+                <Calculator className="h-3.5 w-3.5 shrink-0" />
+                04 // KALKULATOR INVESTASI & TIMELINE MODULAR
+              </span>
+              <h2
+                className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                Rakit Spesifikasi & Hitung RAB Secara Real-Time
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed sm:text-base" style={{ color: 'var(--text-secondary)' }}>
+                Pilih fondasi arsitektur, aktifkan modul yang benar-benar Anda perlukan, dan
+                kunci estimasi biaya + nominal DP 50% tanpa biaya tersembunyi.
+              </p>
+            </div>
+
+            {/* 1-Click Presets */}
+            <div className="flex flex-wrap items-center gap-2">
+              {ESTIMATOR_PRESETS.map((preset) => (
+                <motion.button
+                  key={preset.id}
+                  type="button"
+                  whileTap={reduced ? undefined : { scale: 0.96 }}
+                  transition={HUD_SPRING}
+                  onClick={(e) => applyPreset(preset.id, e)}
+                  className="btn-tech-outline min-h-[38px] rounded-lg px-3 py-2 text-xs"
+                >
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                  <span>{preset.name}</span>
+                </motion.button>
+              ))}
+              <button
+                type="button"
+                onClick={resetAll}
+                className="btn-tech-outline flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg px-3 py-2 text-xs"
+                title="Reset Pilihan"
+                aria-label="Reset Pilihan"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={resetAll}
-              className="btn-tech-outline flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg px-3 py-2 text-xs"
-              title="Reset Pilihan"
-              aria-label="Reset Pilihan"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </button>
+            </div>
           </div>
-        </div>
+        </HudReveal>
 
         {/* Main Configurator Grid */}
         <div className="mt-8 grid gap-6 sm:mt-10 sm:gap-8 lg:grid-cols-12">
@@ -195,11 +216,14 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 {ESTIMATOR_BASE_PLANS.map((plan) => {
                   const isSelected = plan.id === selectedBaseId;
                   return (
-                    <button
+                    <motion.button
                       key={plan.id}
                       type="button"
+                      whileTap={reduced ? undefined : { scale: 0.98 }}
+                      transition={HUD_SPRING}
                       onClick={() => {
                         hudAudio.playToggle(true);
+                        triggerHaptic(8);
                         setSelectedBaseId(plan.id);
                       }}
                       className={`min-w-0 rounded-2xl p-4 text-left transition-all ${
@@ -255,7 +279,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                       >
                         ESTIMASI: ±{plan.days} HARI KERJA
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -279,9 +303,11 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 {ESTIMATOR_ADDONS.map((addon) => {
                   const isActive = selectedAddonIds.includes(addon.id);
                   return (
-                    <button
+                    <motion.button
                       key={addon.id}
                       type="button"
+                      whileTap={reduced ? undefined : { scale: 0.98 }}
+                      transition={HUD_SPRING}
                       onClick={() => toggleAddon(addon.id)}
                       className="flex min-w-0 items-start justify-between gap-3 rounded-xl border p-4 text-left transition-all"
                       style={{
@@ -333,7 +359,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                           {isActive && <Check className="h-3 w-3" />}
                         </div>
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -343,7 +369,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
             <div className="hud-panel flex items-center justify-between gap-4 rounded-2xl p-4 sm:p-5">
               <div className="flex min-w-0 items-start gap-3">
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors"
                   style={{
                     backgroundColor: expressMode ? 'var(--accent)' : 'var(--accent-soft)',
                     borderColor: 'var(--accent-border)',
@@ -380,6 +406,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 aria-label="Aktifkan Express Priority Sprint"
                 onClick={() => {
                   hudAudio.playToggle(!expressMode);
+                  triggerHaptic(10);
                   setExpressMode((prev) => !prev);
                 }}
                 className="relative inline-flex h-7 w-[52px] shrink-0 cursor-pointer items-center rounded-full border transition-colors"
@@ -388,10 +415,12 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                   borderColor: expressMode ? 'var(--accent)' : 'var(--border-strong)',
                 }}
               >
-                <span
-                  className="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform"
+                <motion.span
+                  layout
+                  transition={HUD_SPRING}
+                  className="inline-block h-5 w-5 rounded-full bg-white shadow"
                   style={{
-                    transform: expressMode ? 'translateX(26px)' : 'translateX(3px)',
+                    x: expressMode ? 26 : 3,
                   }}
                 />
               </button>
@@ -400,13 +429,13 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
 
           {/* Right Live Telemetry Receipt */}
           <div className="min-w-0 lg:col-span-4">
-            <div className="hud-accent-panel hud-reticle rounded-2xl p-5 sm:p-6 lg:sticky lg:top-24">
+            <TactileSpotlightCard className="hud-accent-panel hud-reticle rounded-2xl p-5 sm:p-6 lg:sticky lg:top-24">
               <div className="flex items-center justify-between gap-2 border-b pb-3.5" style={{ borderColor: 'var(--border-primary)' }}>
                 <span className="font-mono-tech text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
                   RINGKASAN RAB REAL-TIME
                 </span>
                 <span className="font-mono-tech shrink-0 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  ±{calculation.finalDays} HARI
+                  ±<SpringNumber value={calculation.finalDays} formatter={(n) => `${n}`} /> HARI
                 </span>
               </div>
 
@@ -445,7 +474,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 )}
               </div>
 
-              {/* Total Calculation */}
+              {/* Total Calculation with SpringNumber */}
               <div
                 className="mt-5 rounded-xl border p-4"
                 style={{
@@ -457,32 +486,38 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                   TOTAL ESTIMASI INVESTASI
                 </div>
                 <div
-                  className="font-mono-tech tabular-nums mt-1 text-2xl font-extrabold sm:text-3xl"
+                  className="font-mono-tech mt-1 text-2xl font-extrabold sm:text-3xl"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  {formatRupiah(calculation.totalPrice)}
+                  <SpringNumber value={calculation.totalPrice} formatter={formatRupiah} />
                 </div>
 
                 <div className="mt-3 flex items-center justify-between gap-2 border-t pt-2.5 text-xs" style={{ borderColor: 'var(--border-primary)' }}>
                   <span style={{ color: 'var(--text-secondary)' }}>DP 50% Mulai Kerja</span>
-                  <span className="font-mono-tech tabular-nums shrink-0 font-bold" style={{ color: 'var(--accent)' }}>
-                    {formatRupiah(calculation.dpAmount)}
+                  <span className="font-mono-tech shrink-0 font-bold" style={{ color: 'var(--accent)' }}>
+                    <SpringNumber value={calculation.dpAmount} formatter={formatRupiah} />
                   </span>
                 </div>
                 <div className="mt-1 flex items-center justify-between gap-2 text-xs">
                   <span style={{ color: 'var(--text-secondary)' }}>Pelunasan Siap Tayang</span>
-                  <span className="font-mono-tech tabular-nums shrink-0 font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    {formatRupiah(calculation.totalPrice - calculation.dpAmount)}
+                  <span className="font-mono-tech shrink-0 font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    <SpringNumber
+                      value={calculation.totalPrice - calculation.dpAmount}
+                      formatter={formatRupiah}
+                    />
                   </span>
                 </div>
               </div>
 
               {/* Actions */}
               <div className="mt-5 space-y-2.5">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={reduced ? undefined : { scale: 0.97 }}
+                  transition={HUD_SPRING}
                   onClick={() => {
                     hudAudio.playClick();
+                    triggerHaptic(12);
                     onOpenConsultation({
                       source: 'Kalkulator RAB',
                       packageName: selectedBase.name,
@@ -494,7 +529,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 >
                   <span>Kunci Estimasi & Konsultasi</span>
                   <ArrowUpRight className="h-4 w-4" />
-                </button>
+                </motion.button>
 
                 <button
                   type="button"
@@ -505,7 +540,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                   <span>Salin Ringkasan RAB</span>
                 </button>
               </div>
-            </div>
+            </TactileSpotlightCard>
           </div>
         </div>
       </div>

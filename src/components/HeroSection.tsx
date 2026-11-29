@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Activity,
   ArrowRight,
@@ -16,6 +17,9 @@ import {
   TECH_STACK_MARQUEE,
 } from '../data/agencyData';
 import { hudAudio } from '../utils/hudAudio';
+import { triggerCobaltBurst, triggerHaptic } from '../utils/microFx';
+import { scrollToSection } from '../utils/useLenisScroll';
+import { HUD_EASE, HUD_SPRING, TactileSpotlightCard } from './MotionPrimitives';
 
 interface HeroSectionProps {
   onOpenConsultation: (prefill?: ConsultationPrefill) => void;
@@ -26,6 +30,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onOpenConsultation,
   onNotify,
 }) => {
+  const reduced = useReducedMotion();
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [deviceMode, setDeviceMode] = useState<'desktop' | 'mobile'>('desktop');
   const [simStep, setSimStep] = useState(0);
@@ -35,8 +40,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (activeScenario.lighthouse / 100) * circumference;
 
-  const handleRunSimulation = () => {
+  const handleRunSimulation = (e: React.MouseEvent<HTMLButtonElement>) => {
     hudAudio.playSuccess();
+    const rect = e.currentTarget.getBoundingClientRect();
+    triggerCobaltBurst({
+      x: Math.min(0.9, Math.max(0.1, (rect.left + rect.width / 2) / window.innerWidth)),
+      y: Math.min(0.85, Math.max(0.15, (rect.top + rect.height / 2) / window.innerHeight)),
+    });
     setSimStep((prev) => prev + 1);
     onNotify(
       `Simulasi ${activeScenario.label} Berhasil`,
@@ -57,7 +67,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-8 pb-10 sm:gap-10 sm:pb-14 lg:grid-cols-12 lg:gap-12">
           {/* Left Editorial + Engineering Value Proposition */}
-          <div className="min-w-0 lg:col-span-6">
+          <motion.div
+            initial={reduced ? undefined : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: HUD_EASE }}
+            className="min-w-0 lg:col-span-6"
+          >
             <div
               className="font-mono-tech inline-flex max-w-full items-center gap-2 rounded-xl border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider sm:rounded-full sm:text-[11px]"
               style={{
@@ -115,10 +130,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* CTAs */}
             <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row">
-              <button
+              <motion.button
                 type="button"
+                whileTap={reduced ? undefined : { scale: 0.97 }}
+                transition={HUD_SPRING}
                 onClick={() => {
                   hudAudio.playClick();
+                  triggerHaptic(10);
                   onOpenConsultation({
                     source: `Hero (${activeScenario.label})`,
                     packageName: 'Business Growth Pro (Rp 6,8 jt)',
@@ -128,19 +146,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               >
                 <span>Bangun Website Sekarang</span>
                 <ArrowUpRight className="h-4 w-4" />
-              </button>
+              </motion.button>
 
-              <a
-                href="#estimator"
-                onClick={() => hudAudio.playClick()}
+              <motion.button
+                type="button"
+                whileTap={reduced ? undefined : { scale: 0.97 }}
+                transition={HUD_SPRING}
+                onClick={() => {
+                  hudAudio.playClick();
+                  triggerHaptic(8);
+                  scrollToSection('estimator');
+                }}
                 className="btn-tech-outline min-h-[46px] w-full rounded-xl px-5 py-3 text-sm sm:w-auto sm:px-6"
               >
                 <span>Hitung Estimasi Biaya</span>
                 <ArrowRight className="h-4 w-4" />
-              </a>
+              </motion.button>
             </div>
 
-            {/* Key Telemetry Strip — Clean & Non-Clipped on 360px */}
+            {/* Key Telemetry Strip */}
             <div
               className="mt-7 grid grid-cols-3 gap-2 border-t pt-5 sm:mt-8 sm:gap-4 sm:pt-6"
               style={{ borderColor: 'var(--border-primary)' }}
@@ -179,11 +203,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right High-Tech Interactive Telemetry & Device Simulator */}
-          <div className="min-w-0 lg:col-span-6">
-            <div className="hud-panel hud-reticle overflow-hidden rounded-2xl">
+          <motion.div
+            initial={reduced ? undefined : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.08, ease: HUD_EASE }}
+            className="min-w-0 lg:col-span-6"
+          >
+            <TactileSpotlightCard className="hud-panel hud-reticle overflow-hidden rounded-2xl">
               {/* Top Simulator Control Bar */}
               <div
                 className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2.5 sm:px-4 sm:py-3"
@@ -201,15 +230,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         type="button"
                         onClick={() => {
                           hudAudio.playToggle(true);
+                          triggerHaptic(8);
                           setScenarioIdx(idx);
                         }}
-                        className="rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors sm:text-xs"
+                        className="relative rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors sm:text-xs"
                         style={{
-                          backgroundColor: isActive ? 'var(--accent)' : 'transparent',
                           color: isActive ? 'var(--accent-contrast)' : 'var(--text-secondary)',
                         }}
                       >
-                        {sc.label}
+                        {isActive && (
+                          <motion.span
+                            layoutId="hero-scenario-pill"
+                            transition={HUD_SPRING}
+                            className="absolute inset-0 rounded-lg"
+                            style={{ backgroundColor: 'var(--accent)' }}
+                          />
+                        )}
+                        <span className="relative z-10">{sc.label}</span>
                       </button>
                     );
                   })}
@@ -227,6 +264,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     type="button"
                     onClick={() => {
                       hudAudio.playClick();
+                      triggerHaptic(6);
                       setDeviceMode('desktop');
                     }}
                     className="rounded-md p-1.5 transition-colors"
@@ -242,6 +280,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     type="button"
                     onClick={() => {
                       hudAudio.playClick();
+                      triggerHaptic(6);
                       setDeviceMode('mobile');
                     }}
                     className="rounded-md p-1.5 transition-colors"
@@ -258,8 +297,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
               {/* Simulated Browser / Device Frame */}
               <div className="relative p-3 sm:p-5">
-                <div
-                  className={`relative mx-auto w-full overflow-hidden rounded-xl border transition-all duration-300 ${
+                <motion.div
+                  layout={!reduced}
+                  transition={HUD_SPRING}
+                  className={`relative mx-auto w-full overflow-hidden rounded-xl border ${
                     deviceMode === 'mobile' ? 'sm:max-w-[300px]' : ''
                   }`}
                   style={{
@@ -301,128 +342,139 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </div>
 
                   {/* Inside Simulated UI */}
-                  <div className="relative z-20 p-3.5 sm:p-5">
-                    <div className="flex items-start justify-between gap-3 sm:gap-4">
-                      <div className="min-w-0 flex-1">
-                        <span
-                          className="font-mono-tech block truncate text-[10px] font-semibold uppercase tracking-wider"
-                          style={{ color: 'var(--accent)' }}
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeScenario.id}
+                      initial={reduced ? undefined : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduced ? undefined : { opacity: 0, y: -6 }}
+                      transition={{ duration: 0.22, ease: HUD_EASE }}
+                      className="relative z-20 p-3.5 sm:p-5"
+                    >
+                      <div className="flex items-start justify-between gap-3 sm:gap-4">
+                        <div className="min-w-0 flex-1">
+                          <span
+                            className="font-mono-tech block truncate text-[10px] font-semibold uppercase tracking-wider"
+                            style={{ color: 'var(--accent)' }}
+                          >
+                            {activeScenario.code}
+                          </span>
+                          <h3
+                            className="mt-1 text-sm font-bold leading-snug sm:text-lg"
+                            style={{ color: 'var(--text-primary)' }}
+                          >
+                            {activeScenario.headline}
+                          </h3>
+                          <p
+                            className="mt-1.5 text-xs leading-relaxed"
+                            style={{ color: 'var(--text-secondary)' }}
+                          >
+                            {activeScenario.subtext}
+                          </p>
+                        </div>
+
+                        {/* Animated SVG Circular Lighthouse Score */}
+                        <div className="relative flex h-14 w-14 shrink-0 items-center justify-center sm:h-16 sm:w-16">
+                          <svg className="h-full w-full -rotate-90" viewBox="0 0 64 64">
+                            <circle
+                              cx="32"
+                              cy="32"
+                              r={radius}
+                              fill="none"
+                              stroke="var(--border-primary)"
+                              strokeWidth="4.5"
+                            />
+                            <circle
+                              cx="32"
+                              cy="32"
+                              r={radius}
+                              fill="none"
+                              stroke="var(--accent)"
+                              strokeWidth="4.5"
+                              strokeLinecap="round"
+                              strokeDasharray={circumference}
+                              strokeDashoffset={dashOffset}
+                              style={{ transition: 'stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1)' }}
+                            />
+                          </svg>
+                          <div className="absolute inset-0 flex flex-col items-center justify-center">
+                            <span
+                              className="font-mono-tech tabular-nums text-xs font-extrabold sm:text-sm"
+                              style={{ color: 'var(--text-primary)' }}
+                            >
+                              {activeScenario.lighthouse}
+                            </span>
+                            <span
+                              className="font-mono-tech text-[8px] uppercase"
+                              style={{ color: 'var(--text-muted)' }}
+                            >
+                              PERF
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Telemetry Metrics Grid */}
+                      <div className="mt-4 grid grid-cols-1 gap-2 min-[400px]:grid-cols-3">
+                        {activeScenario.telemetryFeed.map((item) => (
+                          <div
+                            key={item.label}
+                            className="min-w-0 rounded-lg border p-2.5"
+                            style={{
+                              backgroundColor: 'var(--bg-surface)',
+                              borderColor: 'var(--border-primary)',
+                            }}
+                          >
+                            <div
+                              className="font-mono-tech truncate text-[9px] uppercase tracking-wider"
+                              style={{ color: 'var(--text-muted)' }}
+                            >
+                              {item.label}
+                            </div>
+                            <div
+                              className="font-mono-tech tabular-nums mt-0.5 truncate text-xs font-bold sm:mt-1 sm:text-sm"
+                              style={{ color: 'var(--text-primary)' }}
+                            >
+                              {item.value}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Interactive Terminal Action */}
+                      <div
+                        className="mt-4 flex flex-col items-stretch justify-between gap-2.5 border-t pt-3.5 sm:flex-row sm:items-center"
+                        style={{ borderColor: 'var(--border-primary)' }}
+                      >
+                        <motion.button
+                          type="button"
+                          whileTap={reduced ? undefined : { scale: 0.96 }}
+                          transition={HUD_SPRING}
+                          onClick={handleRunSimulation}
+                          className="btn-tech-primary min-h-[38px] rounded-lg px-3.5 py-2 text-xs"
                         >
-                          {activeScenario.code}
-                        </span>
-                        <h3
-                          className="mt-1 text-sm font-bold leading-snug sm:text-lg"
-                          style={{ color: 'var(--text-primary)' }}
-                        >
-                          {activeScenario.headline}
-                        </h3>
-                        <p
-                          className="mt-1.5 text-xs leading-relaxed"
+                          <Terminal className="h-3.5 w-3.5" />
+                          <span>{activeScenario.primaryActionLabel}</span>
+                        </motion.button>
+
+                        <div
+                          className="font-mono-tech flex items-center justify-center gap-1.5 text-[11px] sm:justify-start"
                           style={{ color: 'var(--text-secondary)' }}
                         >
-                          {activeScenario.subtext}
-                        </p>
-                      </div>
-
-                      {/* Animated SVG Circular Lighthouse Score */}
-                      <div className="relative flex h-14 w-14 shrink-0 items-center justify-center sm:h-16 sm:w-16">
-                        <svg className="h-full w-full -rotate-90" viewBox="0 0 64 64">
-                          <circle
-                            cx="32"
-                            cy="32"
-                            r={radius}
-                            fill="none"
-                            stroke="var(--border-primary)"
-                            strokeWidth="4.5"
-                          />
-                          <circle
-                            cx="32"
-                            cy="32"
-                            r={radius}
-                            fill="none"
-                            stroke="var(--accent)"
-                            strokeWidth="4.5"
-                            strokeLinecap="round"
-                            strokeDasharray={circumference}
-                            strokeDashoffset={dashOffset}
-                            style={{ transition: 'stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1)' }}
-                          />
-                        </svg>
-                        <div className="absolute inset-0 flex flex-col items-center justify-center">
-                          <span
-                            className="font-mono-tech tabular-nums text-xs font-extrabold sm:text-sm"
-                            style={{ color: 'var(--text-primary)' }}
-                          >
-                            {activeScenario.lighthouse}
-                          </span>
-                          <span
-                            className="font-mono-tech text-[8px] uppercase"
-                            style={{ color: 'var(--text-muted)' }}
-                          >
-                            PERF
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                          <span className="truncate">
+                            {simStep > 0
+                              ? `EXEC #${simStep} // LCP ${activeScenario.lcp}`
+                              : `KONVERSI ${activeScenario.conversionDelta}`}
                           </span>
                         </div>
                       </div>
-                    </div>
-
-                    {/* Telemetry Metrics Grid */}
-                    <div className="mt-4 grid grid-cols-1 gap-2 min-[400px]:grid-cols-3">
-                      {activeScenario.telemetryFeed.map((item) => (
-                        <div
-                          key={item.label}
-                          className="min-w-0 rounded-lg border p-2.5"
-                          style={{
-                            backgroundColor: 'var(--bg-surface)',
-                            borderColor: 'var(--border-primary)',
-                          }}
-                        >
-                          <div
-                            className="font-mono-tech truncate text-[9px] uppercase tracking-wider"
-                            style={{ color: 'var(--text-muted)' }}
-                          >
-                            {item.label}
-                          </div>
-                          <div
-                            className="font-mono-tech tabular-nums mt-0.5 truncate text-xs font-bold sm:mt-1 sm:text-sm"
-                            style={{ color: 'var(--text-primary)' }}
-                          >
-                            {item.value}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Interactive Terminal Action */}
-                    <div
-                      className="mt-4 flex flex-col items-stretch justify-between gap-2.5 border-t pt-3.5 sm:flex-row sm:items-center"
-                      style={{ borderColor: 'var(--border-primary)' }}
-                    >
-                      <button
-                        type="button"
-                        onClick={handleRunSimulation}
-                        className="btn-tech-primary min-h-[38px] rounded-lg px-3.5 py-2 text-xs"
-                      >
-                        <Terminal className="h-3.5 w-3.5" />
-                        <span>{activeScenario.primaryActionLabel}</span>
-                      </button>
-
-                      <div
-                        className="font-mono-tech flex items-center justify-center gap-1.5 text-[11px] sm:justify-start"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                        <span className="truncate">
-                          {simStep > 0
-                            ? `EXEC #${simStep} // LCP ${activeScenario.lcp}`
-                            : `KONVERSI ${activeScenario.conversionDelta}`}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </motion.div>
               </div>
-            </div>
-          </div>
+            </TactileSpotlightCard>
+          </motion.div>
         </div>
       </div>
 

@@ -1,12 +1,28 @@
 import React, { useMemo, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import {
   Activity,
   ArrowUpRight,
   Clock,
   TrendingUp,
 } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { ConsultationPrefill, formatRupiah } from '../data/agencyData';
 import { hudAudio } from '../utils/hudAudio';
+import { triggerHaptic } from '../utils/microFx';
+import {
+  HudReveal,
+  SpringNumber,
+  TactileSpotlightCard,
+} from './MotionPrimitives';
 
 interface RoiSimulatorSectionProps {
   onOpenConsultation: (prefill?: ConsultationPrefill) => void;
@@ -21,6 +37,7 @@ const INVESTMENT_PRESETS = [
 export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
   onOpenConsultation,
 }) => {
+  const reduced = useReducedMotion();
   const [aov, setAov] = useState(180000);
   const [monthlyVisitors, setMonthlyVisitors] = useState(1500);
   const [conversionRate, setConversionRate] = useState(3.2);
@@ -38,7 +55,6 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
 
     const projection = Array.from({ length: 6 }, (_, idx) => {
       const monthNum = idx + 1;
-      const growthFactor = Math.pow(1.07, idx);
       const webCumulative = Math.round(
         Array.from({ length: monthNum }, (_, m) => websiteMonthlyRevenue * Math.pow(1.07, m)).reduce(
           (a, b) => a + b,
@@ -48,14 +64,11 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
       const manualCumulative = manualMonthlyRevenue * monthNum;
       return {
         monthLabel: `Bln ${monthNum}`,
-        growthFactor,
         manualCumulative,
         webCumulative,
         delta: webCumulative - manualCumulative,
       };
     });
-
-    const maxChartVal = Math.max(...projection.map((p) => p.webCumulative), 1);
 
     return {
       manualMonthlyRevenue,
@@ -63,7 +76,6 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
       monthlyDelta,
       breakEvenDays,
       projection,
-      maxChartVal,
       sixMonthLift: projection[5].delta,
     };
   }, [aov, conversionRate, investment, monthlyVisitors]);
@@ -86,34 +98,36 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="max-w-3xl">
-          <span
-            className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider sm:text-[11px]"
-            style={{
-              backgroundColor: 'var(--accent-soft)',
-              color: 'var(--accent)',
-              border: '1px solid var(--accent-border)',
-            }}
-          >
-            <TrendingUp className="h-3.5 w-3.5 shrink-0" />
-            02 // TELEMETRI ROI & PROYEKSI BREAK-EVEN
-          </span>
-          <h2
-            className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            Ukur Potensi Balik Modal Website Anda Secara Rasional
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed sm:text-base" style={{ color: 'var(--text-secondary)' }}>
-            Geser parameter di bawah sesuai angka bisnis Anda untuk membandingkan akumulasi
-            omzet antara pola chat manual vs website berarsitektur konversi.
-          </p>
-        </div>
+        <HudReveal>
+          <div className="max-w-3xl">
+            <span
+              className="font-mono-tech inline-flex items-center gap-2 rounded px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider sm:text-[11px]"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                color: 'var(--accent)',
+                border: '1px solid var(--accent-border)',
+              }}
+            >
+              <TrendingUp className="h-3.5 w-3.5 shrink-0" />
+              02 // TELEMETRI ROI & PROYEKSI BREAK-EVEN
+            </span>
+            <h2
+              className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Ukur Potensi Balik Modal Website Anda Secara Rasional
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed sm:text-base" style={{ color: 'var(--text-secondary)' }}>
+              Geser parameter di bawah sesuai angka bisnis Anda untuk membandingkan akumulasi
+              omzet antara pola chat manual vs website berarsitektur konversi.
+            </p>
+          </div>
+        </HudReveal>
 
         {/* Main Simulator Grid */}
         <div className="mt-8 grid gap-6 sm:mt-10 sm:gap-8 lg:grid-cols-12">
           {/* Left Controls */}
-          <div className="hud-panel hud-reticle min-w-0 rounded-2xl p-4 sm:p-6 lg:col-span-5">
+          <TactileSpotlightCard className="hud-panel hud-reticle min-w-0 rounded-2xl p-4 sm:p-6 lg:col-span-5">
             <div className="space-y-6">
               {/* Slider 1: AOV */}
               <div>
@@ -234,6 +248,7 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                         type="button"
                         onClick={() => {
                           hudAudio.playToggle(true);
+                          triggerHaptic(8);
                           setInvestment(preset.value);
                         }}
                         className="flex min-h-[42px] items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors"
@@ -253,11 +268,11 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                 </div>
               </div>
             </div>
-          </div>
+          </TactileSpotlightCard>
 
-          {/* Right Telemetry Output & 6-Month Projection Chart */}
+          {/* Right Telemetry Output & 6-Month Recharts Projection */}
           <div className="flex min-w-0 flex-col gap-5 lg:col-span-7">
-            {/* Top 3 KPI Readouts */}
+            {/* Top 3 KPI Readouts with 60fps SpringNumber */}
             <div className="grid gap-3.5 sm:grid-cols-3 sm:gap-4">
               <div className="hud-accent-panel min-w-0 rounded-2xl p-4">
                 <div className="font-mono-tech flex items-center gap-1.5 text-[10px] font-semibold uppercase" style={{ color: 'var(--accent)' }}>
@@ -265,10 +280,13 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                   <span className="truncate">TAMBAHAN OMZET / BLN</span>
                 </div>
                 <div
-                  className="font-mono-tech tabular-nums mt-2 text-lg font-extrabold sm:text-2xl"
+                  className="font-mono-tech mt-2 text-lg font-extrabold sm:text-2xl"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  +{formatRupiah(metrics.monthlyDelta)}
+                  <SpringNumber
+                    value={metrics.monthlyDelta}
+                    formatter={(n) => `+${formatRupiah(n)}`}
+                  />
                 </div>
                 <div className="mt-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                   vs Chat Manual ({formatRupiah(metrics.manualMonthlyRevenue)})
@@ -281,10 +299,13 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                   <span className="truncate">ESTIMASI BREAK-EVEN</span>
                 </div>
                 <div
-                  className="font-mono-tech tabular-nums mt-2 text-lg font-extrabold sm:text-2xl"
+                  className="font-mono-tech mt-2 text-lg font-extrabold sm:text-2xl"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  ~{metrics.breakEvenDays} Hari
+                  <SpringNumber
+                    value={metrics.breakEvenDays}
+                    formatter={(n) => `~${n} Hari`}
+                  />
                 </div>
                 <div className="mt-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                   Asumsi margin bersih 35%
@@ -297,10 +318,13 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                   <span className="truncate">SELISIH 6 BULAN</span>
                 </div>
                 <div
-                  className="font-mono-tech tabular-nums mt-2 text-lg font-extrabold sm:text-2xl"
+                  className="font-mono-tech mt-2 text-lg font-extrabold sm:text-2xl"
                   style={{ color: 'var(--accent)' }}
                 >
-                  +{formatRupiah(metrics.sixMonthLift)}
+                  <SpringNumber
+                    value={metrics.sixMonthLift}
+                    formatter={(n) => `+${formatRupiah(n)}`}
+                  />
                 </div>
                 <div className="mt-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                   Termasuk efek compounding SEO
@@ -308,7 +332,7 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
               </div>
             </div>
 
-            {/* Interactive 6-Month Chart Panel */}
+            {/* Interactive 6-Month Recharts Chart Panel */}
             <div className="hud-panel hud-reticle flex-1 rounded-2xl p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -316,64 +340,97 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                     Proyeksi Akumulasi Omzet 6 Bulan
                   </h3>
                   <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                    Ketuk atau arahkan kursor ke batang bulan untuk inspeksi detail.
+                    Arahkan kursor ke grafik atau pilih bulan di bawah untuk inspeksi angka.
                   </p>
                 </div>
                 <div className="flex items-center gap-4 text-[11px]">
                   <span className="inline-flex items-center gap-1.5 font-medium" style={{ color: 'var(--text-secondary)' }}>
-                    <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: 'var(--border-strong)' }} />
+                    <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: '#52525b' }} />
                     Manual
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: 'var(--accent)' }}>
-                    <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: 'var(--accent)' }} />
+                    <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: '#2563eb' }} />
                     Web System
                   </span>
                 </div>
               </div>
 
-              {/* Dual Bar Chart — Safe for 360px */}
-              <div className="mt-5 grid h-44 grid-cols-6 items-end gap-1 sm:mt-6 sm:h-48 sm:gap-3">
+              {/* Recharts Responsive BarChart */}
+              <div className="mt-5 h-52 w-full sm:h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={metrics.projection}
+                    margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
+                    onMouseMove={(state) => {
+                      if (typeof state?.activeTooltipIndex === 'number') {
+                        setInspectedMonth(state.activeTooltipIndex);
+                      }
+                    }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-primary)" vertical={false} />
+                    <XAxis
+                      dataKey="monthLabel"
+                      tick={{ fill: '#71717a', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tickFormatter={(v) => `${Math.round(Number(v) / 1000000)}jt`}
+                      tick={{ fill: '#71717a', fontSize: 10 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      cursor={{ fill: 'rgba(37, 99, 235, 0.08)' }}
+                      formatter={(val: number, name: string) => [
+                        formatRupiah(val),
+                        name === 'webCumulative' ? 'Web System' : 'Chat Manual',
+                      ]}
+                      contentStyle={{
+                        backgroundColor: 'var(--bg-surface)',
+                        border: '1px solid var(--accent-border)',
+                        borderRadius: '12px',
+                        fontSize: '12px',
+                        color: 'var(--text-primary)',
+                      }}
+                    />
+                    <Bar
+                      dataKey="manualCumulative"
+                      fill="#52525b"
+                      radius={[4, 4, 0, 0]}
+                      isAnimationActive={!reduced}
+                    />
+                    <Bar
+                      dataKey="webCumulative"
+                      fill="#2563eb"
+                      radius={[4, 4, 0, 0]}
+                      isAnimationActive={!reduced}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Mobile-Friendly Month Selector Pills */}
+              <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1">
                 {metrics.projection.map((point, idx) => {
-                  const webPct = Math.max(8, (point.webCumulative / metrics.maxChartVal) * 100);
-                  const manualPct = Math.max(5, (point.manualCumulative / metrics.maxChartVal) * 100);
                   const isFocused = inspectedMonth === idx;
                   return (
                     <button
                       key={point.monthLabel}
                       type="button"
-                      onMouseEnter={() => setInspectedMonth(idx)}
                       onClick={() => {
                         hudAudio.playClick();
+                        triggerHaptic(6);
                         setInspectedMonth(idx);
                       }}
-                      className="group flex h-full min-w-0 flex-col items-center justify-end rounded-xl p-1 transition-colors sm:p-1.5"
+                      className="font-mono-tech min-h-[30px] flex-1 shrink-0 rounded-lg border px-2.5 py-1 text-[10px] font-semibold transition-colors"
                       style={{
-                        backgroundColor: isFocused ? 'var(--accent-soft)' : 'transparent',
-                        border: isFocused ? '1px solid var(--accent-border)' : '1px solid transparent',
+                        backgroundColor: isFocused ? 'var(--accent-soft)' : 'var(--bg-elevated)',
+                        borderColor: isFocused ? 'var(--accent)' : 'var(--border-primary)',
+                        color: isFocused ? 'var(--accent)' : 'var(--text-secondary)',
                       }}
                     >
-                      <div className="flex h-32 w-full items-end justify-center gap-0.5 sm:h-36 sm:gap-1">
-                        <div
-                          className="w-2 rounded-t transition-all duration-300 sm:w-3.5"
-                          style={{
-                            height: `${manualPct}%`,
-                            backgroundColor: 'var(--border-strong)',
-                          }}
-                        />
-                        <div
-                          className="w-2 rounded-t transition-all duration-300 sm:w-3.5"
-                          style={{
-                            height: `${webPct}%`,
-                            backgroundColor: 'var(--accent)',
-                          }}
-                        />
-                      </div>
-                      <span
-                        className="font-mono-tech mt-2 truncate text-[9px] font-semibold sm:text-[10px]"
-                        style={{ color: isFocused ? 'var(--accent)' : 'var(--text-muted)' }}
-                      >
-                        {point.monthLabel}
-                      </span>
+                      {point.monthLabel}
                     </button>
                   );
                 })}
@@ -381,7 +438,7 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
 
               {/* Active Month Inspector Bar */}
               <div
-                className="mt-5 flex flex-col items-stretch justify-between gap-4 rounded-xl border px-4 py-3.5 sm:flex-row sm:items-center"
+                className="mt-4 flex flex-col items-stretch justify-between gap-4 rounded-xl border px-4 py-3.5 sm:flex-row sm:items-center"
                 style={{
                   backgroundColor: 'var(--bg-elevated)',
                   borderColor: 'var(--border-primary)',
@@ -418,6 +475,7 @@ export const RoiSimulatorSection: React.FC<RoiSimulatorSectionProps> = ({
                   type="button"
                   onClick={() => {
                     hudAudio.playClick();
+                    triggerHaptic(10);
                     onOpenConsultation({
                       source: 'ROI Simulator',
                       estimatedTotal: formatRupiah(investment),

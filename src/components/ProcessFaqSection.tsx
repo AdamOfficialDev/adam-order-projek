@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
   ChevronDown,
@@ -15,6 +16,13 @@ import {
   TESTIMONIALS,
 } from '../data/agencyData';
 import { hudAudio } from '../utils/hudAudio';
+import { triggerHaptic } from '../utils/microFx';
+import {
+  HUD_EASE,
+  HUD_SPRING,
+  HudReveal,
+  TactileSpotlightCard,
+} from './MotionPrimitives';
 
 interface ProcessFaqSectionProps {
   onOpenConsultation: (prefill?: ConsultationPrefill) => void;
@@ -23,6 +31,7 @@ interface ProcessFaqSectionProps {
 export const ProcessFaqSection: React.FC<ProcessFaqSectionProps> = ({
   onOpenConsultation,
 }) => {
+  const reduced = useReducedMotion();
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
 
   return (
@@ -36,7 +45,7 @@ export const ProcessFaqSection: React.FC<ProcessFaqSectionProps> = ({
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Sticky Left Overview */}
             <div className="min-w-0 lg:col-span-5">
-              <div className="lg:sticky lg:top-24">
+              <HudReveal className="lg:sticky lg:top-24">
                 <div className="mb-2.5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent)]">
                   <span>05 // DELIVERY PIPELINE</span>
                 </div>
@@ -48,7 +57,7 @@ export const ProcessFaqSection: React.FC<ProcessFaqSectionProps> = ({
                   dan serah terima penuh seluruh aset digital.
                 </p>
 
-                <div className="surface-card hud-reticle mt-6 p-4 sm:p-5">
+                <TactileSpotlightCard className="surface-card hud-reticle mt-6 p-4 sm:p-5">
                   <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
                     <Cpu className="h-3.5 w-3.5 shrink-0" />
                     <span>Standard Operating SLA</span>
@@ -72,10 +81,12 @@ export const ProcessFaqSection: React.FC<ProcessFaqSectionProps> = ({
                     </div>
                   </div>
 
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={reduced ? undefined : { scale: 0.98 }}
                     onClick={() => {
                       hudAudio.playClick();
+                      triggerHaptic(10);
                       onOpenConsultation({
                         source: 'Delivery Pipeline CTA',
                         notes: 'Ingin menjadwalkan sesi discovery blueprint proyek website UMKM.',
@@ -85,104 +96,104 @@ export const ProcessFaqSection: React.FC<ProcessFaqSectionProps> = ({
                   >
                     Jadwalkan Discovery Call
                     <ArrowUpRight className="h-4 w-4 shrink-0" />
-                  </button>
-                </div>
-              </div>
+                  </motion.button>
+                </TactileSpotlightCard>
+              </HudReveal>
             </div>
 
             {/* Right 4-Step Pipeline */}
             <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-7">
-              {(PROCESS_STEPS ?? []).map((item) => (
-                <article
-                  key={item.step}
-                  className="surface-card surface-card-interactive p-4 sm:p-6"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2.5">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] font-mono text-xs font-bold text-[var(--accent)]">
-                        {item.step}
-                      </span>
-                      <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-                        PHASE // {item.phase}
+              {(PROCESS_STEPS ?? []).map((item, idx) => (
+                <HudReveal key={item.step} delay={idx * 0.05}>
+                  <TactileSpotlightCard className="surface-card surface-card-interactive p-4 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] font-mono text-xs font-bold text-[var(--accent)]">
+                          {item.step}
+                        </span>
+                        <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                          PHASE // {item.phase}
+                        </span>
+                      </div>
+
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-primary)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]">
+                        <Clock3 className="h-3 w-3 shrink-0 text-[var(--accent)]" />
+                        {item.duration}
                       </span>
                     </div>
 
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-primary)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]">
-                      <Clock3 className="h-3 w-3 shrink-0 text-[var(--accent)]" />
-                      {item.duration}
-                    </span>
-                  </div>
+                    <h3 className="mt-3.5 text-base font-bold tracking-tight sm:text-lg">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {item.description}
+                    </p>
 
-                  <h3 className="mt-3.5 text-base font-bold tracking-tight sm:text-lg">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {item.description}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[var(--border-primary)] pt-3.5">
-                    {(item.deliverables ?? []).map((del) => (
-                      <span
-                        key={del}
-                        className="rounded-md border border-[var(--border-primary)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]"
-                      >
-                        + {del}
-                      </span>
-                    ))}
-                  </div>
-                </article>
+                    <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[var(--border-primary)] pt-3.5">
+                      {(item.deliverables ?? []).map((del) => (
+                        <span
+                          key={del}
+                          className="rounded-md border border-[var(--border-primary)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]"
+                        >
+                          + {del}
+                        </span>
+                      ))}
+                    </div>
+                  </TactileSpotlightCard>
+                </HudReveal>
               ))}
             </div>
           </div>
 
           {/* Client Validation Telemetry */}
           <div className="mt-14 sm:mt-20">
-            <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent)]">
-                  CLIENT VALIDATION LOG
-                </p>
-                <h3 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">
-                  Dampak Terukur di Bisnis Klien UMKM
-                </h3>
+            <HudReveal>
+              <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent)]">
+                    CLIENT VALIDATION LOG
+                  </p>
+                  <h3 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">
+                    Dampak Terukur di Bisnis Klien UMKM
+                  </h3>
+                </div>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  VERIFIED PRODUCTION DEPLOYMENTS
+                </span>
               </div>
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                VERIFIED PRODUCTION DEPLOYMENTS
-              </span>
-            </div>
+            </HudReveal>
 
             <div className="grid gap-4 sm:gap-5 md:grid-cols-3">
-              {(TESTIMONIALS ?? []).map((t) => (
-                <article
-                  key={t.id}
-                  className="surface-card hud-reticle flex min-w-0 flex-col justify-between p-4 sm:p-6"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <Quote className="h-5 w-5 shrink-0 text-[var(--accent)]" />
-                      <span className="rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--accent)]">
-                        {t.impact}
-                      </span>
-                    </div>
-                    <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      &ldquo;{t.quote}&rdquo;
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex items-center gap-3 border-t border-[var(--border-primary)] pt-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-primary)] bg-[var(--bg-elevated)] font-mono text-xs font-bold text-[var(--text-primary)]">
-                      {t.avatarInitials}
-                    </div>
+              {(TESTIMONIALS ?? []).map((t, idx) => (
+                <HudReveal key={t.id} delay={idx * 0.06} className="flex">
+                  <TactileSpotlightCard className="surface-card hud-reticle flex w-full min-w-0 flex-col justify-between p-4 sm:p-6">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[var(--text-primary)]">
-                        {t.author}
-                      </p>
-                      <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
-                        {t.role} · {t.company}
+                      <div className="flex items-center justify-between gap-2">
+                        <Quote className="h-5 w-5 shrink-0 text-[var(--accent)]" />
+                        <span className="rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--accent)]">
+                          {t.impact}
+                        </span>
+                      </div>
+                      <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+                        &ldquo;{t.quote}&rdquo;
                       </p>
                     </div>
-                  </div>
-                </article>
+
+                    <div className="mt-5 flex items-center gap-3 border-t border-[var(--border-primary)] pt-4">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-primary)] bg-[var(--bg-elevated)] font-mono text-xs font-bold text-[var(--text-primary)]">
+                        {t.avatarInitials}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-[var(--text-primary)]">
+                          {t.author}
+                        </p>
+                        <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                          {t.role} · {t.company}
+                        </p>
+                      </div>
+                    </div>
+                  </TactileSpotlightCard>
+                </HudReveal>
               ))}
             </div>
           </div>
@@ -197,7 +208,7 @@ export const ProcessFaqSection: React.FC<ProcessFaqSectionProps> = ({
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="min-w-0 lg:col-span-5">
+            <HudReveal className="min-w-0 lg:col-span-5">
               <div className="mb-2.5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent)]">
                 <span>06 // KNOWLEDGE BASE</span>
               </div>
@@ -208,7 +219,7 @@ export const ProcessFaqSection: React.FC<ProcessFaqSectionProps> = ({
                 Transparansi teknis dan operasional sebelum kita mulai membangun website bisnis Anda.
               </p>
 
-              <div className="surface-card mt-6 p-4 sm:p-5">
+              <TactileSpotlightCard className="surface-card mt-6 p-4 sm:p-5">
                 <div className="flex items-start gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
                     <ShieldCheck className="h-4 w-4" />
@@ -220,10 +231,12 @@ export const ProcessFaqSection: React.FC<ProcessFaqSectionProps> = ({
                     <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                       Konsultasikan kebutuhan integrasi API, migrasi domain, atau alur order khusus langsung dengan tim engineer kami.
                     </p>
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={reduced ? undefined : { scale: 0.98 }}
                       onClick={() => {
                         hudAudio.playClick();
+                        triggerHaptic(10);
                         onOpenConsultation({
                           source: 'FAQ Technical Inquiry',
                           notes: 'Saya ingin menanyakan detail teknis mengenai proyek website UMKM.',
@@ -233,11 +246,11 @@ export const ProcessFaqSection: React.FC<ProcessFaqSectionProps> = ({
                     >
                       <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" />
                       Tanya Engineer
-                    </button>
+                    </motion.button>
                   </div>
                 </div>
-              </div>
-            </div>
+              </TactileSpotlightCard>
+            </HudReveal>
 
             <div className="min-w-0 space-y-3 lg:col-span-7">
               {(FAQ_ITEMS ?? []).map((item, idx) => {
@@ -252,7 +265,8 @@ export const ProcessFaqSection: React.FC<ProcessFaqSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        hudAudio.playToggle();
+                        hudAudio.playToggle(!isOpen);
+                        triggerHaptic(8);
                         setOpenFaqId(isOpen ? null : item.id);
                       }}
                       aria-expanded={isOpen}
@@ -266,20 +280,33 @@ export const ProcessFaqSection: React.FC<ProcessFaqSectionProps> = ({
                           {item.question}
                         </span>
                       </div>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 ${
-                          isOpen ? 'rotate-180 text-[var(--accent)]' : ''
-                        }`}
-                      />
+                      <motion.span
+                        animate={{ rotate: isOpen ? 180 : 0 }}
+                        transition={HUD_SPRING}
+                        className="inline-flex shrink-0"
+                        style={{ color: isOpen ? 'var(--accent)' : 'var(--text-muted)' }}
+                      >
+                        <ChevronDown className="h-4 w-4" />
+                      </motion.span>
                     </button>
 
-                    {isOpen && (
-                      <div className="border-t border-[var(--border-primary)] bg-[var(--bg-elevated)]/60 px-4 py-3.5 sm:px-5 sm:py-4">
-                        <p className="pl-7 text-sm leading-relaxed text-[var(--text-secondary)]">
-                          {item.answer}
-                        </p>
-                      </div>
-                    )}
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={reduced ? undefined : { opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={reduced ? undefined : { opacity: 0, height: 0 }}
+                          transition={{ duration: 0.24, ease: HUD_EASE }}
+                          className="overflow-hidden border-t border-[var(--border-primary)] bg-[var(--bg-elevated)]/60"
+                        >
+                          <div className="px-4 py-3.5 sm:px-5 sm:py-4">
+                            <p className="pl-7 text-sm leading-relaxed text-[var(--text-secondary)]">
+                              {item.answer}
+                            </p>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 );
               })}

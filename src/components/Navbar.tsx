@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
   Command,
@@ -12,6 +13,9 @@ import {
 } from 'lucide-react';
 import { ConsultationPrefill } from '../data/agencyData';
 import { hudAudio } from '../utils/hudAudio';
+import { triggerHaptic } from '../utils/microFx';
+import { scrollToSection, scrollToTopSmooth } from '../utils/useLenisScroll';
+import { HUD_EASE, HUD_SPRING, TopScrollProgressBar } from './MotionPrimitives';
 
 interface NavbarProps {
   theme: 'light' | 'dark';
@@ -23,12 +27,13 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { id: 'portfolio', label: 'Blueprint Karya', code: '01' },
+  { id: 'portfolio', label: 'Karya', code: '01' },
   { id: 'roi', label: 'Simulasi ROI', code: '02' },
-  { id: 'estimator', label: 'Kalkulator', code: '03' },
-  { id: 'pricing', label: 'Paket', code: '04' },
-  { id: 'process', label: 'Arsitektur', code: '05' },
-  { id: 'faq', label: 'FAQ', code: '06' },
+  { id: 'tracker', label: 'Client Portal', code: '03' },
+  { id: 'estimator', label: 'Kalkulator', code: '04' },
+  { id: 'pricing', label: 'Paket', code: '05' },
+  { id: 'process', label: 'Arsitektur', code: '06' },
+  { id: 'faq', label: 'FAQ', code: '07' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -39,45 +44,39 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenConsultation,
   onOpenCommandPalette,
 }) => {
+  const reduced = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
-  const [scrollProgress, setScrollProgress] = useState(0);
 
+  // Zero-layout-thrash IntersectionObserver for active section highlight
   useEffect(() => {
-    const handleScroll = () => {
-      const doc = document.documentElement;
-      const scrollTop = window.scrollY || doc.scrollTop;
-      const scrollHeight = doc.scrollHeight - window.innerHeight;
-      const progress =
-        scrollHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100)) : 0;
-      setScrollProgress(progress);
+    const sectionIds = ['hero', ...NAV_LINKS.map((l) => l.id)];
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean) as HTMLElement[];
 
-      const sectionIds = ['hero', ...NAV_LINKS.map((l) => l.id)];
-      let current = 'hero';
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 140) {
-            current = id;
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
           }
-        }
-      }
-      setActiveSection(current);
-    };
+        });
+      },
+      { rootMargin: '-25% 0px -60% 0px', threshold: 0.01 }
+    );
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
 
   const handleNavClick = (id: string) => {
     hudAudio.playClick();
+    triggerHaptic(8);
     setMobileOpen(false);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    scrollToSection(id);
   };
 
   return (
@@ -88,19 +87,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         borderColor: 'var(--border-primary)',
       }}
     >
-      {/* Top Scroll Progress Telemetry Line */}
-      <div
-        className="h-[2px] w-full"
-        style={{ backgroundColor: 'var(--border-primary)' }}
-      >
-        <div
-          className="h-full transition-[width] duration-75"
-          style={{
-            width: `${scrollProgress}%`,
-            backgroundColor: 'var(--accent)',
-          }}
-        />
-      </div>
+      {/* GPU-Composited Scroll Progress Bar (scaleX) */}
+      <TopScrollProgressBar />
 
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3 lg:px-8">
         {/* Brand Identity */}
@@ -109,7 +97,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={(e) => {
             e.preventDefault();
             hudAudio.playClick();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            triggerHaptic(8);
+            scrollToTopSmooth();
           }}
           className="group flex min-w-0 shrink items-center gap-2.5 sm:gap-3"
         >
@@ -139,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   border: '1px solid var(--accent-border)',
                 }}
               >
-                SYS v2.4
+                SYS v2.5
               </span>
             </div>
             <span
@@ -155,7 +144,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </a>
 
-        {/* Desktop Nav Links */}
+        {/* Desktop Nav Links with Spring layoutId pill */}
         <nav className="hidden items-center gap-0.5 lg:flex xl:gap-1" aria-label="Navigasi utama">
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
@@ -164,17 +153,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                 key={link.id}
                 type="button"
                 onClick={() => handleNavClick(link.id)}
-                className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors xl:px-3"
+                className="relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors xl:px-3"
                 style={{
-                  backgroundColor: isActive ? 'var(--accent-soft)' : 'transparent',
                   color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
-                  border: isActive ? '1px solid var(--accent-border)' : '1px solid transparent',
                 }}
               >
-                <span className="font-mono-tech hidden text-[10px] opacity-70 xl:inline">
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={HUD_SPRING}
+                    className="absolute inset-0 rounded-lg"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      border: '1px solid var(--accent-border)',
+                    }}
+                  />
+                )}
+                <span className="font-mono-tech relative z-10 hidden text-[10px] opacity-70 xl:inline">
                   {link.code}
                 </span>
-                <span>{link.label}</span>
+                <span className="relative z-10">{link.label}</span>
               </button>
             );
           })}
@@ -182,11 +180,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right Controls — Clean & Spacious on Mobile 360px */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {/* Command Palette Trigger (Tablet/Desktop) */}
+          {/* Command Palette Trigger */}
           <button
             type="button"
             onClick={() => {
               hudAudio.playClick();
+              triggerHaptic(8);
               onOpenCommandPalette();
             }}
             className="btn-tech-outline hidden h-9 items-center gap-2 rounded-lg px-2.5 text-xs md:inline-flex"
@@ -198,10 +197,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </button>
 
-          {/* HUD Sound Toggle (Visible from sm up, inside drawer on 360px mobile) */}
+          {/* HUD Sound Toggle */}
           <button
             type="button"
-            onClick={onToggleSound}
+            onClick={() => {
+              triggerHaptic(8);
+              onToggleSound();
+            }}
             className="btn-tech-outline hidden h-9 w-9 items-center justify-center rounded-lg sm:flex"
             title={soundEnabled ? 'Matikan Efek Suara HUD' : 'Aktifkan Efek Suara HUD'}
             aria-label={soundEnabled ? 'Matikan Efek Suara HUD' : 'Aktifkan Efek Suara HUD'}
@@ -213,10 +215,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </button>
 
-          {/* Theme Toggle (Always accessible) */}
+          {/* Theme Toggle */}
           <button
             type="button"
-            onClick={onToggleTheme}
+            onClick={() => {
+              triggerHaptic(8);
+              onToggleTheme();
+            }}
             className="btn-tech-outline flex h-9 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs"
             title={theme === 'dark' ? 'Switch ke Light Mode' : 'Switch ke Dark Mode'}
             aria-label={theme === 'dark' ? 'Switch ke Light Mode' : 'Switch ke Dark Mode'}
@@ -238,11 +243,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </button>
 
-          {/* Primary CTA (Tablet/Desktop) */}
+          {/* Primary CTA */}
           <button
             type="button"
             onClick={() => {
               hudAudio.playClick();
+              triggerHaptic(10);
               onOpenConsultation({ source: 'Navbar CTA' });
             }}
             className="btn-tech-primary hidden h-9 whitespace-nowrap rounded-lg px-3.5 text-xs md:inline-flex"
@@ -256,6 +262,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => {
               hudAudio.playClick();
+              triggerHaptic(8);
               setMobileOpen((prev) => !prev);
             }}
             className="btn-tech-outline flex h-9 w-9 items-center justify-center rounded-lg lg:hidden"
@@ -267,79 +274,85 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Mobile & Tablet Drawer */}
-      {mobileOpen && (
-        <div
-          className="border-t px-3.5 py-4 sm:px-6 lg:hidden"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-primary)',
-          }}
-        >
-          <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
-            {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.id;
-              return (
-                <button
-                  key={link.id}
-                  type="button"
-                  onClick={() => handleNavClick(link.id)}
-                  className="flex min-h-[42px] items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold"
-                  style={{
-                    backgroundColor: isActive ? 'var(--accent-soft)' : 'var(--bg-elevated)',
-                    borderColor: isActive ? 'var(--accent-border)' : 'var(--border-primary)',
-                    color: isActive ? 'var(--accent)' : 'var(--text-primary)',
-                  }}
-                >
-                  <span className="font-mono-tech text-[10px] opacity-70">{link.code}</span>
-                  <span className="truncate">{link.label}</span>
-                </button>
-              );
-            })}
-          </div>
+      {/* Mobile & Tablet Animated Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={reduced ? undefined : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: HUD_EASE }}
+            className="border-t px-3.5 py-4 sm:px-6 lg:hidden"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-primary)',
+            }}
+          >
+            <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
+              {NAV_LINKS.map((link) => {
+                const isActive = activeSection === link.id;
+                return (
+                  <button
+                    key={link.id}
+                    type="button"
+                    onClick={() => handleNavClick(link.id)}
+                    className="flex min-h-[42px] items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold"
+                    style={{
+                      backgroundColor: isActive ? 'var(--accent-soft)' : 'var(--bg-elevated)',
+                      borderColor: isActive ? 'var(--accent-border)' : 'var(--border-primary)',
+                      color: isActive ? 'var(--accent)' : 'var(--text-primary)',
+                    }}
+                  >
+                    <span className="font-mono-tech text-[10px] opacity-70">{link.code}</span>
+                    <span className="truncate">{link.label}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={onToggleSound}
-              className="btn-tech-outline min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs sm:hidden"
-            >
-              {soundEnabled ? (
-                <Volume2 className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-              ) : (
-                <VolumeX className="h-4 w-4" style={{ color: 'var(--text-muted)' }} />
-              )}
-              <span>{soundEnabled ? 'Audio: ON' : 'Audio: MUTE'}</span>
-            </button>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={onToggleSound}
+                className="btn-tech-outline min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs sm:hidden"
+              >
+                {soundEnabled ? (
+                  <Volume2 className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                ) : (
+                  <VolumeX className="h-4 w-4" style={{ color: 'var(--text-muted)' }} />
+                )}
+                <span>{soundEnabled ? 'Audio: ON' : 'Audio: MUTE'}</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                hudAudio.playClick();
-                setMobileOpen(false);
-                onOpenCommandPalette();
-              }}
-              className="btn-tech-outline min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs"
-            >
-              <Command className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-              <span>Command</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  hudAudio.playClick();
+                  setMobileOpen(false);
+                  onOpenCommandPalette();
+                }}
+                className="btn-tech-outline min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs"
+              >
+                <Command className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                <span>Command</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                hudAudio.playClick();
-                setMobileOpen(false);
-                onOpenConsultation({ source: 'Mobile Drawer CTA' });
-              }}
-              className="btn-tech-primary min-h-[42px] w-full rounded-lg px-4 py-2.5 text-xs min-[460px]:w-auto min-[460px]:flex-[1.3]"
-            >
-              <span>Mulai Konsultasi Proyek</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
+              <button
+                type="button"
+                onClick={() => {
+                  hudAudio.playClick();
+                  setMobileOpen(false);
+                  onOpenConsultation({ source: 'Mobile Drawer CTA' });
+                }}
+                className="btn-tech-primary min-h-[42px] w-full rounded-lg px-4 py-2.5 text-xs min-[460px]:w-auto min-[460px]:flex-[1.3]"
+              >
+                <span>Mulai Konsultasi Proyek</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };
