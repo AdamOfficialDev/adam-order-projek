@@ -105,26 +105,45 @@ body {
   display: none;
 }
 
-/* Architectural Grid Background */
+/* Architectural Grid & Spotlight Background */
 .bg-architect-grid {
+  background-color: var(--bg-page);
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 36px 36px;
 }
 
-@media (min-width: 640px) {
-  .bg-architect-grid {
-    background-size: 40px 40px;
-  }
-}
-
 .bg-spotlight {
-  background: radial-gradient(
+  background-color: var(--bg-page);
+  background-image: radial-gradient(
     ellipse 75% 45% at 50% 0%,
     var(--accent-soft) 0%,
     transparent 70%
   );
+}
+
+.bg-architect-grid.bg-spotlight {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(
+      ellipse 75% 45% at 50% 0%,
+      var(--accent-soft) 0%,
+      transparent 70%
+    ),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 36px 36px, 36px 36px;
+}
+
+@media (min-width: 640px) {
+  .bg-architect-grid {
+    background-size: 40px 40px;
+  }
+
+  .bg-architect-grid.bg-spotlight {
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+  }
 }
 
 @layer components {
@@ -198,7 +217,8 @@ body {
   }
 
   /* Buttons */
-  .btn-tech-primary {
+  .btn-tech-primary,
+  .btn-accent {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -206,6 +226,7 @@ body {
     background-color: var(--accent);
     color: var(--accent-contrast);
     border: 1px solid var(--accent);
+    border-radius: 0.75rem;
     font-weight: 600;
     cursor: pointer;
     transition:
@@ -214,17 +235,20 @@ body {
       box-shadow 0.18s ease;
   }
 
-  .btn-tech-primary:hover {
+  .btn-tech-primary:hover,
+  .btn-accent:hover {
     background-color: var(--accent-hover);
     box-shadow: 0 8px 24px -6px var(--accent-glow);
     transform: translateY(-1px);
   }
 
-  .btn-tech-primary:active {
+  .btn-tech-primary:active,
+  .btn-accent:active {
     transform: translateY(0) scale(0.985);
   }
 
-  .btn-tech-outline {
+  .btn-tech-outline,
+  .btn-outline {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -232,6 +256,7 @@ body {
     background-color: var(--bg-surface);
     color: var(--text-primary);
     border: 1px solid var(--border-primary);
+    border-radius: 0.75rem;
     font-weight: 600;
     cursor: pointer;
     transition:
@@ -240,13 +265,15 @@ body {
       transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .btn-tech-outline:hover {
+  .btn-tech-outline:hover,
+  .btn-outline:hover {
     border-color: var(--accent-border);
     background-color: var(--bg-elevated);
     transform: translateY(-1px);
   }
 
-  .btn-tech-outline:active {
+  .btn-tech-outline:active,
+  .btn-outline:active {
     transform: translateY(0) scale(0.985);
   }
 }
